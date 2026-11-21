@@ -1,5 +1,5 @@
 /* Repsmith service worker: app shell offline, network-first for the shell so updates arrive. */
-const CACHE = 'repsmith-v0.19.0';
+const CACHE = 'repsmith-v0.19.1';
 const NET_WAIT = 4000;
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'splash.js', 'bodymap.js', 'plans.js', 'blocks.js', 'gear.js', 'hevy.js', 'coach.js', 'runs.js', 'data/exercises.json', 'manifest.webmanifest', 'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-700-normal.woff2', 'fonts/barlow-latin-ext-400-normal.woff2', 'fonts/barlow-latin-ext-700-normal.woff2',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];

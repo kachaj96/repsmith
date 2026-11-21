@@ -1,4 +1,4 @@
-# Repsmith v0.19.0
+# Repsmith v0.19.1
 
 Autor: Adrian Drożdżyński
 
@@ -52,6 +52,10 @@ Od v0.11.1 obie aplikacje wdrażają Smith Design System v1 (`smith-design-syste
 
 
 Od v0.11.0 Repsmith jest w jednej rodzinie z Runsmith: ten sam kafel ikony i grubość linii, karty, sprężyste animacje i jasny lub ciemny motyw zgodnie z telefonem. Od v0.19.0 ma własny system: Barlow (pliki w `fonts/`, bez sieci), akcent oliwkowy.
+
+## Zmiany w v0.19.1
+
+- Konsola serii nie „skacze” przy wpisywaniu. Każdy klawisz przerysowywał konsolę i odtwarzał animację wjazdu. Teraz wjeżdża tylko przy otwarciu.
 
 ## Zmiany w v0.19.0
 

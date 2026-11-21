@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 
-const VERSION = '0.19.0';
+const VERSION = '0.19.1';
 const SCHEMA = 1;
 
 /* ---------- i18n ---------- */
@@ -1487,6 +1487,7 @@ function render() {
     default: html = vToday();
   }
   app.innerHTML = html + (S.view === 'workout' || S.view === 'wizard' ? '' : nav());
+  S._conEnter = false;
   { const con = $('#con'); if (con) document.documentElement.style.setProperty('--con-h', Math.ceil(con.getBoundingClientRect().height) + 'px'); }
   backBar(app.firstElementChild);
   if (S._navAnim && app.firstElementChild) app.firstElementChild.classList.add('enter');
@@ -1758,7 +1759,7 @@ function conHtml() {
       : `<div class="con-grid" role="group" aria-label="RPE">${[6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(v => `<button class="${r === v ? 'on' : ''}" data-a="con-rpe" data-v="${v}" aria-pressed="${r === v}"><b>${fmtN(v)}</b><small>${esc(rirLabel(v))}</small></button>`).join('')}</div>`)
     : `<div class="con-pad" role="group" aria-label="${esc(t('conType'))}">${['7', '8', '9', 'del', '4', '5', '6', '.', '1', '2', '3', '0'].map(k => `<button data-a="con-key" data-v="${k}" ${k === 'del' ? `aria-label="${esc(t('conDel'))}"` : ''}>${k === 'del' ? '⌫' : k}</button>`).join('')}</div>`;
   const p = ph.p;
-  return `<div class="con" id="con" role="group" aria-label="${esc(exName(it.exId) + ', ' + setLabel(it, s))}">
+  return `<div class="con ${S._conEnter ? 'enter' : ''}" id="con" role="group" aria-label="${esc(exName(it.exId) + ', ' + setLabel(it, s))}">
     <div class="con-ctx"><span class="grow"><b>${esc(exName(it.exId))}</b> · ${esc(setLabel(it, s))}</span><button class="icon-btn" data-a="con-close" aria-label="${esc(t('close'))}">${I.x}</button></div>
     <div class="con-prev">${esc(p ? `${t('prev')}: ${fmtSet(p, ex)}${normRpe(p.rpe) != null ? ' · RPE ' + fmtN(normRpe(p.rpe)) : ' · ' + t('prevNoRpe')}` : t('prevNone'))}${s.target && s.target.reps ? ` · ${esc(t('tgtShort', s.target.reps + targetUnit(it.exId) + (s.target.rpe != null ? ' @' + fmtN(s.target.rpe) + (s.target.rpeMax > s.target.rpe ? '–' + fmtN(s.target.rpeMax) : '') : '')))}` : ''}</div>
     <div class="con-vals ${fields.length === 1 ? 'one' : ''}" style="grid-template-columns:${fields.map(k => (c.f === k ? '2fr' : '1fr')).join(' ')} ${c.f === 'rpe' ? '1.4fr' : '1fr'}">${fields.map(tile).join('')}${rpeTile}</div>
@@ -3480,6 +3481,7 @@ const A = {
   'con-open': el => {
     conCommit();
     const k = el.dataset.k;
+    S._conEnter = !S.con; // 0.19.1: slide in only when the console opens, not on every key (every key re-renders)
     S.con = { i: el.dataset.i, s: el.dataset.s, f: k || null, buf: k && k !== 'rpe' ? '' : null };
     if (!S.con.f) { const it = findItem(el.dataset.i); S.con.f = setFields((S.ex.get(it.exId) || {}).logging)[0]; S.con.buf = ''; }
     render(); scrollToSet(el.dataset.s);

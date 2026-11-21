@@ -84,6 +84,11 @@ try:
       # console: neutral selection, accent only on Zapisz
       p.locator(".ex-card").nth(1).locator("button.fv[data-k=weight]").nth(1).evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -72); }")
       p.locator(".ex-card").nth(1).locator("button.fv[data-k=weight]").nth(1).click(); p.wait_for_timeout(200)
+      ok(p.evaluate("() => document.querySelector('#con').classList.contains('enter')"), f"[{scheme}] the console slides in when it opens")
+      p.locator('#con button[data-a=con-key][data-v="7"]').click(); p.wait_for_timeout(30)
+      ok(p.evaluate("() => !document.querySelector('#con').classList.contains('enter') && document.querySelector('#con').getAnimations().length === 0"), f"[{scheme}] a key press does not replay the console animation")
+      p.locator('#con button[data-a=con-key][data-v="del"]').click(); p.wait_for_timeout(30)
+      ok(p.evaluate("() => document.querySelector('#con').getAnimations().length === 0"), f"[{scheme}] delete key: no animation either")
       con_small = p.evaluate("() => [...document.querySelectorAll('#con button')].filter(e => { const r = e.getBoundingClientRect(); return r.width < 47.5 || r.height < 47.5; }).length")
       ok(con_small == 0, f"[{scheme}] console: every key at least 48 px")
       acc_con = p.evaluate("""() => { const probe = document.createElement('i'); probe.style.color = 'var(--accent)'; document.body.appendChild(probe); const acc = getComputedStyle(probe).color; probe.remove(); return [...document.querySelectorAll('#con *')].filter(e => getComputedStyle(e).backgroundColor === acc).map(e => e.dataset.a || e.className); }""")

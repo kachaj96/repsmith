@@ -1207,3 +1207,6 @@ button.ct.tab .mid { display: flex; flex-direction: column; align-items: center;
 .con-vals .ct { min-width: 0; }
 @media (max-width: 360px) { .ct { grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); } .ct .mid b { font-size: var(--t-title); } .ct.on .mid b { font-size: var(--t-title); } }
 .nav button.on { background: var(--field); }
+/* 0.19.1: the console slides in once, when it opens; key presses re-render it without the animation */
+.con { animation: none; }
+@media (prefers-reduced-motion: no-preference) { .con.enter { animation: con-in .22s var(--spring, ease-out); } }
