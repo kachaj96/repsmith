@@ -1,4 +1,4 @@
-# Repsmith v0.19.1
+# Repsmith v0.20.0
 
 Autor: Adrian Drożdżyński
 
@@ -52,6 +52,14 @@ Od v0.11.1 obie aplikacje wdrażają Smith Design System v1 (`smith-design-syste
 
 
 Od v0.11.0 Repsmith jest w jednej rodzinie z Runsmith: ten sam kafel ikony i grubość linii, karty, sprężyste animacje i jasny lub ciemny motyw zgodnie z telefonem. Od v0.19.0 ma własny system: Barlow (pliki w `fonts/`, bez sieci), akcent oliwkowy.
+
+## Zmiany w v0.20.0
+
+- Menu „⋯” przy ćwiczeniu w planie ma dwie nowe pozycje. „Ustawienia ćwiczenia” otwiera serie, zakres, RPE, przerwę i metodę, tak jak dotknięcie wiersza. „Zamień ćwiczenie…” pokazuje zamienniki z tym samym wzorcem ruchu albo pełną listę.
+- Zamiana w planie zostawia serie, zakresy, RPE, przerwę i serię łączoną. Usuwa notatkę z planu, bo dotyczyła starego ruchu. Historia starego ćwiczenia zostaje w dzienniku. Komunikat ma „Cofnij”. Gdy nowe ćwiczenie mierzy czas albo dystans zamiast powtórzeń, cel wraca do domyślnego.
+- Podwójna progresja z innym zakresem i RPE w każdej serii. W ustawieniach ćwiczenia z metodą podwójnej progresji jest przełącznik „Serie: Takie same / Różne w każdej serii”. Każda seria ma własny zakres (np. 6-9, 10-12, 15-20) i RPE. Ciężar w każdej serii rośnie osobno, gdy dojdziesz do górnej granicy jej zakresu przy RPE nie wyższym niż cel serii. Pozostałe serie trzymają ciężar i celują w +1 powtórzenie.
+- Ćwiczenie z top setem i backoffem po przełączeniu na „Różne w każdej serii” zamienia się na serie proste z tymi samymi zakresami. Historia ze starego układu daje ciężary seria po serii.
+- Plany z poprzednich wersji działają bez zmian. Nowe pole `perSet` jest opcjonalne i przechodzi przez eksport i import planu.
 
 ## Zmiany w v0.19.1
 

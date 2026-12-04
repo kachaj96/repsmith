@@ -1210,3 +1210,11 @@ button.ct.tab .mid { display: flex; flex-direction: column; align-items: center;
 /* 0.19.1: the console slides in once, when it opens; key presses re-render it without the animation */
 .con { animation: none; }
 @media (prefers-reduced-motion: no-preference) { .con.enter { animation: con-in .22s var(--spring, ease-out); } }
+
+/* 0.20: per-set targets in the plan item sheet (double progression) */
+.ps-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.ps-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) 12px minmax(0, 1fr) 64px var(--tap); gap: 8px; align-items: center; }
+.ps-row input { min-width: 0; min-height: var(--tap); text-align: center; padding-left: 4px; padding-right: 4px; }
+.ps-n, .ps-dash { text-align: center; color: var(--muted); font-weight: 700; }
+.ps-row .ps-rpe { min-height: var(--tap); font-size: var(--t-body); white-space: nowrap; }
+.ps-row .icon-btn:disabled { opacity: .35; }

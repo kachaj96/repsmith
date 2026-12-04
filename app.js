@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 
-const VERSION = '0.19.1';
+const VERSION = '0.20.0';
 const SCHEMA = 1;
 
 /* ---------- i18n ---------- */
@@ -29,6 +29,9 @@ const STR = {
     discard: 'Odrzuć trening', discardQ: 'Odrzucić trening? Wpisane serie przepadną.',
     finishQ: n => n ? `Zostały niezaznaczone serie (${n}). Zakończyć? Niezaznaczone nie zapiszą się.` : 'Zakończyć i zapisać trening?',
     restTimer: 'Przerwa', skip: 'Pomiń', subs: 'Zamienniki', subsTitle: 'Zamień ćwiczenie',
+    itemSettings: 'Ustawienia ćwiczenia', subsPlanNote: 'Zmienia tylko plan. Serie, zakresy, RPE i przerwa zostają, notatka z planu znika, bo dotyczyła starego ćwiczenia. Historia zostaje w dzienniku.',
+    planSwapped: (a, b) => `Wymieniono: ${a} → ${b}`, psLbl: 'Serie', psSame: 'Takie same', psDiff: 'Różne w każdej serii', psSet: n => `Seria ${n}`, psAdd: '+ Seria', psDel: 'Usuń serię',
+    psHint: 'Każda seria ma własny zakres powtórzeń i RPE. Ciężar w serii rośnie osobno, gdy dojdziesz do górnej granicy jej zakresu.', psAdvOnly: 'To ćwiczenie ma różne serie. Zmienisz je w trybie zaawansowanym.',
     subsText: 'Ten sam wzorzec ruchu i mięsień główny, inny sprzęt.', subsNone: 'Brak zamiennika o tym samym wzorcu. Wybierz ręcznie.',
     pickOther: 'Wybierz z listy', note: 'Notatka', notePh: 'Dodaj notatkę do tego ćwiczenia, np. ustawienie siedziska, chwyt, wskazówki. Zostaje, dopóki jej nie zmienisz.',
     noteHint: 'Notatka jest przypięta do ćwiczenia i pokaże się przy każdym treningu.',
@@ -108,6 +111,9 @@ const STR = {
     discard: 'Discard workout', discardQ: 'Discard this workout? Logged sets will be lost.',
     finishQ: n => n ? `${n} set(s) not checked off. Finish anyway? Unchecked sets are not saved.` : 'Finish and save the workout?',
     restTimer: 'Rest', skip: 'Skip', subs: 'Swap', subsTitle: 'Swap exercise',
+    itemSettings: 'Exercise settings', subsPlanNote: 'Changes the plan only. Sets, ranges, RPE and rest stay; the plan note goes, as it was about the old exercise. History stays in the log.',
+    planSwapped: (a, b) => `Swapped: ${a} → ${b}`, psLbl: 'Sets', psSame: 'All the same', psDiff: 'Different per set', psSet: n => `Set ${n}`, psAdd: '+ Set', psDel: 'Remove set',
+    psHint: 'Each set has its own rep range and RPE. The load of a set goes up on its own once you reach the top of its range.', psAdvOnly: 'This exercise has different sets. Change them in advanced mode.',
     subsText: 'Same movement pattern and main muscle, different equipment.', subsNone: 'No swap with the same pattern. Pick one manually.',
     pickOther: 'Pick from list', note: 'Note', notePh: 'Add a note for this exercise, e.g. seat setting, grip, cues. It stays until you change it.',
     noteHint: 'The note is pinned to the exercise and shows up in every workout.',
@@ -180,6 +186,7 @@ Object.assign(STR.pl, {
   why_down5: '−5%: ostatnio za ciężko albo zabrakło powtórzeń', why_holdKeep: 'Ten sam ciężar: utrzymanie',
   why_reset: 'Reset do 90%: dwa razy z rzędu nie weszło', why_retry: 'Ten sam ciężar: dobij wszystkie powtórzenia',
   why_up25: '+2,5%: ostatnio wszystkie serie lżej niż cel', why_down25: '−2,5%: ostatnio ciężej niż cel', why_holdP3: 'Ten sam ciężar: RPE w celu',
+  why_psUp: d => `Każda seria osobno: więcej kg w ${d.up} z ${d.n}`, why_psReps: 'Każda seria osobno: ten sam ciężar, +1 powtórzenie',
   why_reps: 'Ten sam ciężar, +1 powtórzenie w najsłabszej serii', why_upH2: d => `+${fmtN(d.step)} kg: ostatnia seria dużo lżej niż cel`,
   why_holdH2: 'Ten sam ciężar, trzymaj docelowy RIR', why_e1rm: d => `Z e1RM na RPE ${fmtN(d.rpe)}`,
   why_first: d => (d.rpe ? `Pierwszy raz: dobierz ciężar na RPE ${fmtN(d.rpe)}` : 'Pierwszy raz: dobierz ciężar, zostaw 2-3 powtórzenia w zapasie'),
@@ -328,6 +335,7 @@ Object.assign(STR.en, {
   why_down5: '−5%: too heavy or reps missed last time', why_holdKeep: 'Same load: maintenance',
   why_reset: 'Reset to 90%: failed twice in a row', why_retry: 'Same load: get all the reps',
   why_up25: '+2.5%: all sets easier than target last time', why_down25: '−2.5%: harder than target last time', why_holdP3: 'Same load: RPE on target',
+  why_psUp: d => `Each set on its own: more kg in ${d.up} of ${d.n}`, why_psReps: 'Each set on its own: same load, +1 rep',
   why_reps: 'Same load, +1 rep on the weakest set', why_upH2: d => `+${fmtN(d.step)} kg: last set much easier than target`,
   why_holdH2: 'Same load, keep the target RIR', why_e1rm: d => `From e1RM at RPE ${fmtN(d.rpe)}`,
   why_first: d => (d.rpe ? `First time: pick a load for RPE ${fmtN(d.rpe)}` : 'First time: pick a load, leave 2-3 reps in reserve'),
@@ -758,7 +766,19 @@ function normItem(it) {
   const q = normRpe(it.rpe); it.rpe = q == null ? null : q;
   const qm = normRpe(it.rpeMax); it.rpeMax = it.rpe == null ? null : qm == null || qm < it.rpe ? it.rpe : qm;
   if (it.pct != null) { const p = num(it.pct); if (p >= 30 && p <= 100 && logOf(it.exId) === 'W') { it.pct = p; it.rpe = null; it.rpeMax = null; } else delete it.pct; }
+  normPerSet(it, d);
   return JSON.stringify(it) !== before;
+}
+/* 0.20: double progression with its own rep range and RPE per set (it.perSet). Only for H1, straight sets, reps targets. */
+const hasPerSet = it => !!(it && Array.isArray(it.perSet) && it.perSet.length);
+function normPerSet(it, d = defaultItem(it.exId)) {
+  if (!hasPerSet(it) || it.scheme === 'topback' || it.wv || tgtKind(it.exId) !== 'reps' || (it.method && it.method !== 'H1')) { delete it.perSet; return; }
+  it.perSet = it.perSet.slice(0, 10).map(p => {
+    let r = normTarget(p && p.reps, it.exId, it.reps || d.reps); const o = parseTarget(r); if (o && o.mode === 'amrap') r = String(o.lo);
+    const q = normRpe(p && p.rpe), qm = normRpe(p && p.rpeMax);
+    return { reps: r, rpe: q, rpeMax: q == null ? null : (qm == null || qm < q ? q : qm) };
+  });
+  it.method = 'H1'; it.sets = it.perSet.length; it.reps = it.perSet[0].reps; it.rpe = it.perSet[0].rpe; it.rpeMax = it.perSet[0].rpeMax; delete it.pct;
 }
 function normTemplates() {
   let ch = false;
@@ -959,14 +979,22 @@ function sessionItemFromTemplate(it, mods = {}, ctx = {}) {
   if (mods.rpeCap && rpe != null && kind === 'main') { rpe = Math.min(rpe, mods.rpeCap); if (rpeMax != null) rpeMax = Math.min(rpeMax, mods.rpeCap); }
   const pct = it.pct || null;
   const sets = [];
+  const ps = !waveR && it.scheme !== 'topback' && hasPerSet(it) ? it.perSet : null;
+  const psT = ps ? Array.from({ length: nWork }, (_, i) => ps[Math.min(i, ps.length - 1)]).map(p => {
+    let q = p.rpe ?? null, qm = p.rpeMax ?? q;
+    if (mods.rpeCap && q != null && kind === 'main') { q = Math.min(q, mods.rpeCap); if (qm != null) qm = Math.min(qm, mods.rpeCap); }
+    return { reps: p.reps, rpe: q, rpeMax: qm };
+  }) : null;
   pushSets(sets, ex, 'warmup', it.warmups || 0, null);
-  if (it.scheme === 'topback') {
+  if (psT) {
+    psT.forEach(x => pushSets(sets, ex, 'work', 1, { reps: x.reps, rpe: x.rpe, rpeMax: x.rpeMax, pct: null }));
+  } else if (it.scheme === 'topback') {
     pushSets(sets, ex, 'top', 1, { reps: it.reps, rpe, rpeMax, pct });
     pushSets(sets, ex, 'backoff', nBack, { reps: it.backoffReps || String(it.reps).replace('+', ''), rpe: it.boRpe ?? null, rpeMax: it.boRpe != null ? (it.boRpeMax ?? it.boRpe) : null });
   } else {
     pushSets(sets, ex, 'work', nWork, { reps: it.reps, rpe, rpeMax, pct });
   }
-  const sig = `${method || ''}|${it.reps}|${it.scheme}`;
+  const sig = psT ? `${method || ''}|${ps.map(p => p.reps).join(',')}|ps` : `${method || ''}|${it.reps}|${it.scheme}`;
   const out = { id: uid(), exId: it.exId, scheme: it.scheme, rest: it.rest, backoffPct: it.backoffPct || S.settings.backoffPct, sets,
     method, kind, reps: it.reps, rpe, rpeMax, sig, tplItemId: it.id || null };
   if (pct) out.pct = pct;
@@ -978,7 +1006,7 @@ function sessionItemFromTemplate(it, mods = {}, ctx = {}) {
   if (it.noprog) out.noprog = true;
   if (it.test) out.test = true;
   if (waveR) out.wave = waveR;
-  const sug = it.noprog || it.wv ? null : C.suggest({ exId: it.exId, method, reps: it.reps, rpe, rpeMax: rpeMax ?? rpe, scheme: it.scheme, sets: nWork, pct }, { before: ctx.at || now(), sig, effort: ctx.effort });
+  const sug = it.noprog || it.wv ? null : C.suggest({ exId: it.exId, method, reps: it.reps, rpe, rpeMax: rpeMax ?? rpe, scheme: it.scheme, sets: nWork, pct, ...(psT ? { perSet: psT } : {}) }, { before: ctx.at || now(), sig, effort: ctx.effort });
   if (sug) { if (sug.load != null && mods.loadPct) sug.load = roundLoad(it.exId, sug.load * mods.loadPct); out.sug = sug; }
   return out;
 }
@@ -1597,6 +1625,7 @@ function vToday() {
 }
 function schemeShort(it, simple) {
   const u = targetUnit(it.exId);
+  if (hasPerSet(it) && it.scheme !== 'topback') return it.perSet.map(p => `${p.reps}${u}${simple || p.rpe == null ? '' : ' @' + fmtN(p.rpe)}`).join(' · ');
   if (it.scheme === 'topback') return `1 × ${it.reps}${u}${intensityShort(it)} + ${it.backoffSets} × ${it.backoffReps || String(it.reps).replace('+', '')}${u}`;
   return `${it.sets} × ${it.reps}${u}${simple ? '' : intensityShort(it)}`;
 }
@@ -1684,8 +1713,9 @@ function setPh(it, idx, c = gridCtx(it)) {
   const amrap = s.target && /\+$/.test(String(s.target.reps || '')) && (s.kind === 'work' || s.kind === 'top');
   if (lastE && s.kind !== 'warmup' && s.kind !== 'backoff' && s.target && normRpe(s.target.rpe) && rpePct(tgt, s.target.rpe)) phW = fmtN(roundLoad(it.exId, lastE * rpePct(tgt, s.target.rpe) / 100));
   let phR = p ? (p.reps || '') : tgt;
-  if (sug && (s.kind === 'work' || s.kind === 'top')) phW = fmtN(sug.load);
-  if (sug && it.sug.reps && s.kind === 'work') { const k = it.sets.slice(0, idx + 1).filter(x => x.kind === 'work' && x.side === s.side).length - 1; if (it.sug.reps[k] != null) phR = String(it.sug.reps[k]); }
+  const wk = it.sets.slice(0, idx + 1).filter(x => x.kind === 'work' && x.side === s.side).length - 1;
+  if (sug && (s.kind === 'work' || s.kind === 'top')) { if (sug.loads && s.kind === 'work') { if (sug.loads[wk] != null) phW = fmtN(sug.loads[wk]); } else phW = fmtN(sug.load); }
+  if (sug && it.sug.reps && s.kind === 'work') { if (it.sug.reps[wk] != null) phR = String(it.sug.reps[wk]); }
   else if (sug && it.sug.why === 'up' && it.method === 'H1' && s.kind === 'work') phR = tgt;
   if (s.kind === 'backoff' && sug && !topDone) phW = fmtN(roundLoad(it.exId, sug.load * (it.backoffPct || 90) / 100));
   if (s.kind === 'backoff' && topDone && showSug) phW = fmtN(roundLoad(it.exId, num(topDone.weight) * (it.backoffPct || 90) / 100));
@@ -1822,8 +1852,10 @@ function sugLine(it) {
     const ws = prev ? prev.sets.filter(x => x.done && x.kind !== 'warmup').map(x => num(x.weight)).filter(x => x > 0) : [];
     if (ws.length) delta = Math.round((g.load - Math.max(...ws)) * 100) / 100;
   }
-  const load = g.load != null ? (ex.logging === 'BWX' ? (g.load ? `+${fmtN(g.load)} kg` : 'BW') : `${fmtN(g.load)} kg`) : '';
-  const reps = g.reps ? ` × ${g.reps.join('/')}` : g.load != null && (g.why === 'pct' || g.why === 'amrapOk' || g.why === 'amrapLow' || g.why === 'fixed') ? ` × ${it.reps}${targetUnit(it.exId)}` : '';
+  const one = v => (ex.logging === 'BWX' ? (v ? `+${fmtN(v)}` : 'BW') : fmtN(v));
+  if (g.loads) delta = null;
+  const load = g.loads ? `${g.loads.map(v => (v == null ? '?' : one(v))).join(' / ')} kg` : g.load != null ? (ex.logging === 'BWX' ? (g.load ? `+${fmtN(g.load)} kg` : 'BW') : `${fmtN(g.load)} kg`) : '';
+  const reps = g.reps ? ` × ${g.reps.map(x => (x == null ? '?' : x)).join('/')}` : g.load != null && (g.why === 'pct' || g.why === 'amrapOk' || g.why === 'amrapLow' || g.why === 'fixed') ? ` × ${it.reps}${targetUnit(it.exId)}` : '';
   const dl = delta ? ` (${delta > 0 ? '+' : '−'}${fmtN(Math.abs(delta))})` : '';
   const why = delta && g.why === 'up' ? '' : t('why_' + g.why, g.d || {});
   return `<div class="sug">${load ? `<b>${esc(t('sugToday'))}: ${esc(load + reps + dl)}</b>${why ? ' · ' : ''}` : ''}${esc(why)}</div>`;
@@ -2677,8 +2709,25 @@ function renderSheet() {
         <div class="muted small" id="orm-line">${o ? esc(t('ormLine', fmtN(o.kg), o.src === 'manual' ? t('ormManual') : t('ormApp'))) + (load ? ` · ${esc(fmtN(pv))}% = ${esc(fmtN(load))} kg` : '') : esc(t('ormNone'))}</div>
         <div class="muted small">${esc(t('pctInfo'))}</div>`;
     }
-    const hasAdv = !!(it.pct || it.rpe != null || it.scheme === 'topback' || it.warmups || (it.method && !['P2', 'H1'].includes(it.method)));
-    if (sh.simple) {
+    const hasAdv = !!(it.pct || it.rpe != null || it.scheme === 'topback' || it.warmups || sh.ps || (it.method && !['P2', 'H1'].includes(it.method)));
+    const psOn = !!sh.ps;
+    const psRows = psOn ? sh.ps.map((p, k) => `<div class="ps-row"><span class="ps-n" aria-hidden="true">${k + 1}</span>
+        <input id="ps-lo-${k}" data-f="ps" data-k="lo" data-i="${k}" data-san="int" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="${esc(t('psSet', k + 1) + ': ' + t('tgFrom'))}" value="${esc(p.lo ?? '')}">
+        <span class="ps-dash" aria-hidden="true">–</span>
+        <input id="ps-hi-${k}" data-f="ps" data-k="hi" data-i="${k}" data-san="int" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="${esc(t('psSet', k + 1) + ': ' + t('tgTo'))}" value="${esc(p.hi ?? '')}">
+        <button class="rpe-btn ps-rpe ${p.rpe != null ? '' : 'ph'}" data-a="ps-rpe" data-v="${k}" aria-label="${esc(t('psSet', k + 1) + ': RPE')}">${p.rpe != null ? '@' + esc(fmtN(p.rpe)) : 'RPE'}</button>
+        <button class="icon-btn" data-a="ps-del" data-v="${k}" aria-label="${esc(t('psDel') + ' ' + (k + 1))}" ${sh.ps.length < 2 ? 'disabled' : ''}>${I.x}</button></div>`).join('') : '';
+    const psBlock = !sh.simple && mth === 'H1' && kind === 'reps' && !it.wv ? `<div class="tg-block"><label>${esc(t('psLbl'))}</label>
+        <div class="seg" role="group"><button class="${psOn ? '' : 'on'}" data-a="ps-mode" data-v="same" aria-pressed="${!psOn}">${esc(t('psSame'))}</button><button class="${psOn ? 'on' : ''}" data-a="ps-mode" data-v="diff" aria-pressed="${psOn}">${esc(t('psDiff'))}</button></div>
+        ${psOn ? `<div class="ps-list">${psRows}</div><button class="btn small" data-a="ps-add" ${sh.ps.length >= 10 ? 'disabled' : ''}>${esc(t('psAdd'))}</button><div class="muted small">${esc(t('psHint'))}</div>` : ''}</div>` : '';
+    if (sh.simple && psOn) {
+      body = `${head(exName(it.exId))}
+        <div class="info">${esc(t('psAdvOnly'))}</div>
+        <div class="muted small">${esc(schemeShort({ ...it, perSet: sh.ps.map(p => ({ reps: p.hi ? `${p.lo}-${p.hi}` : p.lo, rpe: p.rpe })) }))}</div>
+        <div class="grid2">${fld('it-rest', t('rest'), it.rest, 'int')}<div></div></div>
+        ${sh.err ? `<div class="err" role="alert">${esc(sh.err)}</div>` : ''}
+        <button class="btn primary block" data-a="item-save">${esc(t('save'))}</button>`;
+    } else if (sh.simple) {
       const modes = ['fixed', 'range'].concat(tg.mode === 'amrap' ? ['amrap'] : []);
       body = `${head(exName(it.exId))}
         <div class="muted small">${esc(t('simpleHint'))}</div>
@@ -2695,11 +2744,11 @@ function renderSheet() {
       <div><label>${esc(t('progression'))}</label><div class="chips wrap">${METHODS.map(m => `<button class="chip ${mth === m ? 'on' : ''}" data-a="item-method" data-v="${m}" aria-pressed="${mth === m}">${esc(t('m_' + m))}</button>`).join('')}</div></div>
       ${mth ? `<details class="info"><summary><h3 style="display:inline">${esc(t('m_' + mth))}</h3></summary><div style="white-space:pre-line">${esc(t('mi_' + mth))}</div></details>` : ''}
       <div class="grid3">
-        ${isTop ? '' : fld('it-sets', t('sets'), it.sets, 'int')}
+        ${isTop || psOn ? '' : fld('it-sets', t('sets'), it.sets, 'int')}
         ${fld('it-warmups', t('warmups'), it.warmups, 'int')}
         ${fld('it-rest', t('rest'), it.rest, 'int')}
       </div>
-      <div class="tg-block"><label>${esc(kind === 'T' ? t('tgTime') : kind === 'WD' ? t('tgDist') : t('tgReps'))}${isTop ? ' · ' + esc(t('top')) : ''}</label>
+      ${psOn ? psBlock : `<div class="tg-block"><label>${esc(kind === 'T' ? t('tgTime') : kind === 'WD' ? t('tgDist') : t('tgReps'))}${isTop ? ' · ' + esc(t('top')) : ''}</label>
         <div class="seg" role="group">${repModesFor(it.exId, mth).map(m => `<button class="${tg.mode === m ? 'on' : ''}" data-a="tg-mode" data-v="${m}" aria-pressed="${tg.mode === m}">${esc(tl(m))}</button>`).join('')}</div>
         ${tgFields}
         ${tg.mode === 'amrap' ? `<div class="muted small">${esc(t('amrapInfo'))}</div>` : ''}</div>
@@ -2710,6 +2759,7 @@ function renderSheet() {
         <div class="seg" role="group">${['same', 'fixed', 'range'].map(m => `<button class="${sh.bk.mode === m ? 'on' : ''}" data-a="bk-mode" data-v="${m}" aria-pressed="${sh.bk.mode === m}">${esc(m === 'same' ? t('bkSame') : tl(m))}</button>`).join('')}</div>
         ${sh.bk.mode === 'same' ? '' : sh.bk.mode === 'range' ? `<div class="grid2">${inp('bklo', t('tgFrom'), sh.bk.lo)}${inp('bkhi', t('tgTo'), sh.bk.hi)}</div>` : `<div class="grid2">${inp('bklo', t('tgVal'), sh.bk.lo)}<div></div></div>`}
         <div class="grid2">${fld('it-backoffSets', t('bkSets'), it.backoffSets, 'int')}${fld('it-backoffPct', t('backoffPct'), it.backoffPct, 'int')}</div></div>` : ''}
+      ${psBlock}`}
       ${sh.err ? `<div class="err" role="alert">${esc(sh.err)}</div>` : ''}
       <button class="btn primary block" data-a="item-save">${esc(t('save'))}</button>`;
     const tpw = sh.dayId && S.view === 'plan' ? tplDay(sh.dayId)[0] : null; const bw = tpw && C.blockInfo(tpw);
@@ -2923,9 +2973,10 @@ function renderSheet() {
       <div class="rpe-wrap"><table class="rpe"><thead><tr><th scope="col">RPE</th>${Array.from({ length: 12 }, (_, i) => `<th scope="col">${i + 1}</th>`).join('')}</tr></thead>
       <tbody>${rows.map(r => `<tr><th scope="row">${fmtN(r)}</th>${RPE_TABLE[r].map(v => `<td style="--h:${((v - 58) / 42).toFixed(2)}">${fmtN(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   } else if (sh.type === 'subs') {
-    const it = S.active && S.active.items.find(x => x.id === sh.itemId);
+    const it = sh.dayId ? (tplDay(sh.dayId)[1] || { items: [] }).items.find(x => x.id === sh.itemId) : S.active && S.active.items.find(x => x.id === sh.itemId);
     const opts = it ? substitutes(it.exId) : [];
-    body = `${head(t('subsTitle'))}<div class="sub">${esc(opts.length ? t('subsText') : t('subsNone'))}</div>
+    body = `${head(t('subsTitle'))}${it && sh.dayId ? `<div class="muted small">${esc(exName(it.exId))}</div>` : ''}<div class="sub">${esc(opts.length ? t('subsText') : t('subsNone'))}</div>
+      ${sh.dayId ? `<div class="muted small">${esc(t('subsPlanNote'))}</div>` : ''}
       ${opts.map(c => `<button class="sub-opt" data-a="do-sub" data-v="${esc(c.id)}"><span class="n">${esc(exName(c.id))}</span><span class="muted small">${esc(equipName(c.equipment))} · ${esc(c.primary.map(muscleName).join(', '))}</span></button>`).join('')}
       <button class="btn block" data-a="sub-pick">${esc(t('pickOther'))}</button>`;
   } else if (sh.type === 'note') {
@@ -3075,6 +3126,20 @@ function setMethod(it, m) {
 function applyItemTargets(sh) {
   const it = sh.item; const tg = sh.tg, ef = sh.ef; if (!tg) return null;
   const [a, b] = TGT_LIM[tgtKind(it.exId)];
+  if (sh.ps) {
+    const out = [];
+    for (const p of sh.ps) {
+      const lo = parseInt(p.lo, 10), hi = parseInt(p.hi, 10);
+      if (!(lo > 0)) return t('err_tgEmpty');
+      if (lo < a || lo > b) return t('err_tgLim', a, b);
+      if (p.hi !== '' && p.hi != null) { if (!(hi > 0) || hi < a || hi > b) return t('err_tgLim', a, b); if (hi < lo) return t('err_tgOrder'); }
+      const q = normRpe(p.rpe);
+      out.push({ reps: fmtTarget({ mode: hi > lo ? 'range' : 'fixed', lo, hi: hi > lo ? hi : lo }), rpe: q, rpeMax: q });
+    }
+    it.perSet = out; it.scheme = 'straight'; it.method = 'H1'; normPerSet(it);
+    return null;
+  }
+  delete it.perSet;
   const lo = parseInt(tg.lo, 10), hi = parseInt(tg.hi, 10);
   if (!(lo > 0)) return t('err_tgEmpty');
   if (lo < a || lo > b) return t('err_tgLim', a, b);
@@ -3232,6 +3297,26 @@ function initItemSheet(sh) {
   const bo = parseTarget(it.backoffReps);
   sh.bk = bo && bo.mode !== 'amrap' ? { mode: bo.mode, lo: String(bo.lo), hi: bo.mode === 'range' ? String(bo.hi) : '' } : { mode: 'same', lo: '', hi: '' };
   if (!efModesFor(it.exId).includes(sh.ef.mode)) sh.ef.mode = 'rpe';
+  sh.ps = hasPerSet(it) && it.scheme !== 'topback' ? it.perSet.map(psRow) : null;
+  sh.err = null;
+}
+const psRow = p => { const o = parseTarget(p.reps) || { mode: 'fixed', lo: 8, hi: 8 }; return { lo: String(o.lo), hi: o.mode === 'range' ? String(o.hi) : '', rpe: p.rpe ?? null }; };
+/* switch the sheet between one target for all sets and a target per set (double progression only) */
+function psToggle(sh, on) {
+  const it = sh.item; const tg = sh.tg;
+  if (on && !sh.ps) {
+    const base = { lo: tg.lo, hi: tg.mode === 'range' ? tg.hi : '', rpe: it.rpe ?? null };
+    if (it.scheme === 'topback') {
+      const bk = sh.bk && sh.bk.mode !== 'same' ? { lo: sh.bk.lo, hi: sh.bk.mode === 'range' ? sh.bk.hi : '', rpe: it.boRpe ?? null } : { ...base, rpe: it.boRpe ?? null };
+      sh.ps = [base].concat(Array.from({ length: Math.max(1, it.backoffSets || 1) }, () => ({ ...bk })));
+      it.scheme = 'straight';
+    } else sh.ps = Array.from({ length: Math.max(1, it.sets || 1) }, () => ({ ...base }));
+  } else if (!on && sh.ps) {
+    const f = sh.ps[0];
+    it.sets = sh.ps.length; sh.tg = { mode: f.hi && +f.hi > +f.lo ? 'range' : 'fixed', lo: f.lo, hi: f.hi && +f.hi > +f.lo ? f.hi : '' };
+    it.rpe = f.rpe; it.rpeMax = f.rpe; if (sh.ef) sh.ef.mode = 'rpe';
+    sh.ps = null; delete it.perSet;
+  }
   sh.err = null;
 }
 /* keep method, rep mode and intensity mode compatible; returns the new method if it had to change */
@@ -3340,9 +3425,12 @@ const A = {
   'plan-item-menu': el => {
     const [, d] = tplDay(el.dataset.d); const it = d.items.find(x => x.id === el.dataset.i); if (!it) return; const i = d.items.indexOf(it);
     openSheet({ type: 'menu', title: exName(it.exId), items: [
+      { id: 'set', label: t('itemSettings') }, { id: 'swap', label: t('subsTitle') + '…' },
       ...(i > 0 ? [{ id: 'up', label: t('moveUp') }] : []), ...(i < d.items.length - 1 ? [{ id: 'down', label: t('moveDown') }] : []),
       { id: 'lnk', label: t('supBtn') + '…' }, { id: 'del', label: t('remove'), danger: true }],
       handlers: {
+        set: () => A['edit-item'](el),
+        swap: () => openSheet({ type: 'subs', dayId: d.id, itemId: it.id }),
         up: () => A['item-up'](el),
         down: () => { d.items.splice(i, 1); d.items.splice(i + 1, 0, it); normGroups(d.items); saveTemplates(); render(); },
         lnk: () => A['item-link'](el),
@@ -3358,11 +3446,16 @@ const A = {
   'item-scheme': el => { readItemFields(); S.sheet.item.scheme = el.dataset.v; renderSheet(); },
   'item-method': el => {
     readItemFields(); const it = S.sheet.item; const m = el.dataset.v;
+    if (m !== 'H1' && S.sheet.ps) psToggle(S.sheet, false);
     setMethod(it, m);
     if (it.rpeMax == null && it.rpe != null) it.rpeMax = it.rpe;
     reconcileItem(S.sheet, 'method'); S.sheet.err = null;
     renderSheet();
   },
+  'ps-mode': el => { readItemFields(); psToggle(S.sheet, el.dataset.v === 'diff'); renderSheet(); },
+  'ps-add': () => { readItemFields(); const ps = S.sheet.ps; if (!ps || ps.length >= 10) return; ps.push({ ...ps[ps.length - 1] }); S.sheet.err = null; renderSheet(); },
+  'ps-del': el => { readItemFields(); const ps = S.sheet.ps; if (!ps || ps.length < 2) return; ps.splice(+el.dataset.v, 1); S.sheet.err = null; renderSheet(); },
+  'ps-rpe': el => { readItemFields(); const k = +el.dataset.v; const back = S.sheet; openSheet({ type: 'rpe', mode: 'item', which: 'ps' + k, back, cur: normRpe(back.ps[k].rpe) }); },
   'item-prog': el => { readItemFields(); if (el.checked) delete S.sheet.item.noprog; else S.sheet.item.noprog = true; },
   'tg-mode': el => {
     readItemFields(); const sh = S.sheet; const tg = sh.tg; const m = el.dataset.v; if (tg.mode === m) return;
@@ -3460,6 +3553,7 @@ const A = {
     if (tg.kind === 'day') { const [, d] = tplDay(tg.dayId); const it = defaultItem(id); const sm = planMode(tplDay(d.id)[0]) === 'simple'; if (sm) { it.rpe = null; it.rpeMax = null; } d.items.push(it); saveTemplates(); render(); openSheet({ type: 'item', simple: sm, dayId: d.id, item: clone(it) }); }
     else if (tg.kind === 'session') { S.active.items.push(freeItem(id)); saveActive(); closeSheet(); render(); setTimeout(() => { const c = document.querySelectorAll('.ex-card'); c[c.length - 1]?.scrollIntoView({ block: 'start' }); }, 30); }
     else if (tg.kind === 'swap') { doSwap(tg.itemId, id); }
+    else if (tg.kind === 'planSwap') { planSwap(tg.dayId, tg.itemId, id); }
     else if (tg.kind === 'progress') { S.prog.tab = 'strength'; S.prog.exId = id; closeSheet(); render(); }
   },
   'pick-clear': () => { S.sheet.pat = ''; S.sheet.mus = ''; S.sheet.q = ''; renderSheet(); },
@@ -3694,6 +3788,7 @@ const A = {
   'rpe-set': el => {
     if (S.sheet.mode === 'item') {
       const back = S.sheet.back; const v = el.dataset.v === '' ? null : normRpe(el.dataset.v);
+      if (/^ps\d+$/.test(S.sheet.which)) { const p = back.ps && back.ps[+S.sheet.which.slice(2)]; if (p) p.rpe = v; back.err = null; openSheet(back); return; }
       if (S.sheet.which === 'hi') back.item.rpeMax = v; else back.item.rpe = v;
       if (back.ef && back.ef.mode === 'rpe') back.item.rpeMax = back.item.rpe;
       back.err = null; openSheet(back); return;
@@ -3704,8 +3799,12 @@ const A = {
   },
   'scheme-info': el => { const it = findItem(el.dataset.i); openSheet({ type: 'schemeInfo', cur: it.method || C.methodOf(it) }); },
   subs: el => openSheet({ type: 'subs', itemId: el.dataset.i }),
-  'do-sub': el => doSwap(S.sheet.itemId, el.dataset.v),
-  'sub-pick': () => { const it = findItem(S.sheet.itemId); openSheet({ type: 'picker', target: { kind: 'swap', itemId: it.id }, pat: (S.ex.get(it.exId) || {}).pattern || '' }); },
+  'do-sub': el => (S.sheet.dayId ? planSwap(S.sheet.dayId, S.sheet.itemId, el.dataset.v) : doSwap(S.sheet.itemId, el.dataset.v)),
+  'sub-pick': () => {
+    const sh = S.sheet;
+    if (sh.dayId) { const it = tplDay(sh.dayId)[1].items.find(x => x.id === sh.itemId); if (!it) return; openSheet({ type: 'picker', target: { kind: 'planSwap', dayId: sh.dayId, itemId: it.id }, pat: (S.ex.get(it.exId) || {}).pattern || '' }); return; }
+    const it = findItem(sh.itemId); openSheet({ type: 'picker', target: { kind: 'swap', itemId: it.id }, pat: (S.ex.get(it.exId) || {}).pattern || '' });
+  },
   'rest-edit': el => { const it = findItem(el.dataset.i); openSheet({ type: 'rest', itemId: it.id, val: it.rest }); },
   'rest-pick': el => { S.sheet.val = +el.dataset.v; renderSheet(); },
   'rest-start': el => { const it = findItem(el.dataset.i); if (!it) return; ensureAudio(); startTimer(it.rest || S.settings.restI); },
@@ -4122,6 +4221,19 @@ function applySessionTime(s, plan) {
   }
   s.endedAt = plan.end;
 }
+/* swap an exercise in a plan: the settings stay, the plan note (about the old movement) goes; undo puts the old item back */
+function planSwap(dayId, itemId, newExId) {
+  const [, d] = tplDay(dayId); if (!d) return; const i = d.items.findIndex(x => x.id === itemId); if (i < 0 || !S.ex.has(newExId)) return;
+  const was = clone(d.items[i]); const it = d.items[i];
+  if (was.exId === newExId) { closeSheet(); return; }
+  it.exId = newExId; delete it.cue; delete it.wv; delete it.test;
+  if (tgtKind(was.exId) !== tgtKind(newExId)) {   // reps <-> time / distance: the old target means nothing for the new exercise
+    const df = defaultItem(newExId);
+    Object.assign(it, { scheme: 'straight', reps: df.reps, rpe: df.rpe, rpeMax: df.rpe, backoffReps: '' }); delete it.method; delete it.perSet; delete it.pct;
+  }
+  normItem(it); saveTemplates(); closeSheet(); render();
+  toast(t('planSwapped', exName(was.exId), exName(newExId)), () => { const [, d2] = tplDay(dayId); const j = d2 ? d2.items.findIndex(x => x.id === itemId) : -1; if (j >= 0) { d2.items[j] = was; saveTemplates(); render(); } });
+}
 function doSwap(itemId, newExId) {
   const it = findItem(itemId); const ex = S.ex.get(newExId);
   const left = it.sets.filter(s => !s.done && s.side !== 'R').map(s => ({ kind: s.kind, target: s.target }));
@@ -4156,6 +4268,7 @@ function readItemFields() {
   const bh = $('#tg-bkhi'); if (bh && S.sheet.bk) S.sheet.bk.hi = cleanInt(bh.value);
   const th = $('#tg-hi'); if (th && S.sheet.tg) S.sheet.tg.hi = cleanInt(th.value);
   const pc = $('#ef-pct'); if (pc && S.sheet.ef) S.sheet.ef.pct = cleanDec(pc.value);
+  if (S.sheet.ps) document.querySelectorAll('[data-f="ps"]').forEach(e => { const p = S.sheet.ps[+e.dataset.i]; if (p) p[e.dataset.k] = cleanInt(e.value); });
 }
 function readCustomFields() {
   const d = S.sheet.draft;
@@ -4326,6 +4439,7 @@ document.addEventListener('input', ev => {
   if (f === 'wg' && S.sheet && S.sheet.gen) { S.sheet.gen[el.dataset.k] = el.value; return; }
   if (f === 'gear-list' && S.sheet && S.sheet.g) { S.sheet.g.lists[el.dataset.c] = el.value; const pv = $('#gp-' + el.dataset.c); if (pv) pv.innerHTML = gearPreview(el.value); return; }
   if (f === 'pc' && S.sheet && S.sheet.type === 'plates') { const v = num(el.value.replace(',', '.')); S.sheet[el.dataset.k] = v == null ? 0 : v; const r = $('#pc-res'); if (r) r.innerHTML = platesResult(S.sheet); return; }
+  if (f === 'ps' && S.sheet && S.sheet.ps) { const p = S.sheet.ps[+el.dataset.i]; if (p) p[el.dataset.k] = el.value; return; }
   if (f === 'np-name') { (S.np || (S.np = {})).name = el.value; return; }
   if (f === 'tg' && S.sheet && S.sheet.tg) { if (el.dataset.k === 'bklo' || el.dataset.k === 'bkhi') S.sheet.bk[el.dataset.k.slice(2)] = el.value; else S.sheet.tg[el.dataset.k] = el.value; return; }
   if (f === 'ef-pct' && S.sheet && S.sheet.ef) {

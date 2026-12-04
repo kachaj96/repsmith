@@ -299,6 +299,26 @@ function factory(H) {
       if (l) return res(l, 'fixed', { rpe: target });
     }
     const last = hist[0] && hist[0].it;
+    // 0.20: double progression with its own range and RPE per set: every set keeps its own load and moves up on its own
+    if (method === 'H1' && Array.isArray(item.perSet) && item.perSet.length) {
+      const log = (EX(item.exId) || {}).logging;
+      const prev = last ? doneWork(last) : [];
+      const loads = [], reps = []; let up = 0, seen = 0;
+      item.perSet.forEach((p, k) => {
+        const rk = range(p.reps); const x = prev[k]; const L = x ? w(x) : null;
+        if (!rk) { loads.push(null); reps.push(null); return; }
+        if (!x || (L == null && log !== 'BWX')) {   // no result for this set yet: estimate from e1RM when the set has an RPE
+          const e = !x && p.rpe != null ? fromE1(item.exId, rk.lo, +p.rpe, before) : null; loads.push(e); reps.push(null); return;
+        }
+        seen++;
+        const n = H.num(x.reps) || 0, q = H.normRpe(x.rpe), cap = p.rpeMax != null ? +p.rpeMax : p.rpe != null ? +p.rpe : null;
+        if (n >= rk.hi && (q == null || cap == null || q <= cap)) { up++; loads.push(res((L || 0) + step, 'up', {}, null, true, L || 0).load); reps.push(rk.lo); }
+        else { loads.push(res(L, 'reps', {}, null, true).load); reps.push(Math.min(rk.hi, Math.max(rk.lo, n + 1))); }
+      });
+      const first = loads.find(v => v != null) ?? null;
+      if (!seen) return { load: first, loads: first != null ? loads : null, why: first != null ? 'e1rm' : 'first', d: { rpe: item.perSet[0].rpe }, reps: null, method };
+      return { load: first, loads, reps, why: up ? 'psUp' : 'psReps', d: { up, n: item.perSet.length, step }, method };
+    }
     if (!last) { const l = target ? fromE1(item.exId, r.lo, target, before) : null; return res(l, l ? 'e1rm' : 'first', { rpe: target }); }
     const work = doneWork(last);
     // AMRAP: minimum N reps; keep the load, the lifter changes it
