@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 
-const VERSION = '0.21.0';
+const VERSION = '0.21.1';
 const SCHEMA = 1;
 
 /* ---------- i18n ---------- */
@@ -196,7 +196,7 @@ Object.assign(STR.pl, {
   cueAdj90: 'Ciężar −10% po spadku e1RM.', cueStallEntry: 'Pierwszy tydzień na 90% ostatnich ciężarów.', cueBackoff: '+1 seria po sygnale stagnacji (przez 2 tygodnie).',
   cueRamp: n => `Blok masy: +${n} ${plural(n, 'seria', 'serie', 'serii')} dla partii do dociągnięcia.`,
   wizTitle: 'Dobór planu', wizNext: 'Dalej', wizStep: (a, b) => `Pytanie ${a} z ${b}`, wizRestart: 'Zacznij od nowa',
-  usePlan: 'Użyj tego planu', yourPlan: 'Twój plan', alternatives: 'Inne opcje', estMin: n => `~${n} min`,
+  usePlan: 'Użyj tego planu', yourPlan: 'Twój plan', alternatives: 'Inne opcje', estMin: n => `ok. ${n} min`,
   trimmedNote: c => `Najdłuższy trening przytniemy do ${c} min: najpierw znikają izolacje z końca, potem serie akcesoriów. Boje główne zostają.`,
   addonOffer: m => `Masz zapas czasu. Dodać blok +${m} min do dwóch najkrótszych treningów?`,
   addonDropped: 'Blok dodatkowy pominięty: któraś partia przekroczyłaby 20 serii tygodniowo.', addonAdded: m => `Blok +${m} min dodany do dwóch treningów.`,
@@ -213,7 +213,7 @@ Object.assign(STR.pl, {
   wakeSet: 'Ekran podczas treningu', wakeOn: 'Nie wygaszaj', wakeOff: 'Standardowo', wakeNo: 'Ta przeglądarka nie pozwala blokować wygaszania ekranu.',
   lastBackupLbl: 'Ostatnia kopia', neverBackup: 'jeszcze nie robiona', persistOk: 'Dane chronione przed automatycznym czyszczeniem przez przeglądarkę.', persistNo: 'Przeglądarka może usunąć dane przy braku miejsca. Rób kopie.', 
   bkRemind: (n, d) => d ? `Ostatnia kopia sprzed ${d} dni, od tamtej pory ${n} ${n === 1 ? 'trening' : 'treningów'}. Zapisz nową.` : `Masz ${n} ${n === 1 ? 'trening' : 'treningów'} i żadnej kopii. Dane są tylko na tym telefonie.`, bkNow: 'Zapisz kopię', bkLater: 'Później',
-  otherDay: 'Inny dzień', nOfM: (a, b) => `${a} z ${b}`, setsN: n => (n === 1 ? '1 seria' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? `${n} serie` : `${n} serii`),
+  otherDay: 'Inny dzień', nextLbl: 'Dalej', conNextTo: f => `Dalej: ${f}`, moveS: 'Przesuń', nOfM: (a, b) => `${a} z ${b}`, setsN: n => (n === 1 ? '1 seria' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? `${n} serie` : `${n} serii`),
   nowTag: 'Teraz', todayLbl: 'Dziś', goalShort: 'cel', thenLbl: 'potem', firstShort: 'Pierwszy raz', exInfo: 'O ćwiczeniu', whyLbl: 'Dlaczego ten ciężar', cueLbl: 'Wskazówka',
   renamePlan: 'Zmień nazwę planu', renameDay: 'Zmień nazwę dnia', activeOn: 'Aktywny', skipToday: d => `Pomiń: ${d}`, restMin: s => (s % 60 === 0 ? `${s / 60} min` : s > 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min` : `${s} s`),
   introTitle: 'Zanim zaczniesz', introText: 'Repsmith zapisuje wszystko tylko na tym telefonie, bez konta i bez synchronizacji. Zmiana telefonu albo wyczyszczenie danych przeglądarki kasuje historię, więc rób kopię w Ustawieniach.', introOk: 'Rozumiem',
@@ -269,9 +269,9 @@ Object.assign(STR.pl, {
   calibText: 'Po rozgrzewce weź ciężar na około 8 powtórzeń. Rób powtórzenia, aż uznasz, że zostały 2 w zapasie. Zapamiętaj tę liczbę i rób dalej, ile się da w dobrej technice. Stop przy zmianie techniki.\n\nAplikacja porówna Twój strzał z rzeczywistością.',
   calibSafety: 'Nie rób tego na ciężkim przysiadzie bez asekuracji. Wyciskanie z asekuracją, maszyna albo suwnica są bezpieczniejsze.',
   warmupL: 'rozgrzewka', feelS: 'odczucie', rir0: 'do upadku', rirMaybe: 'może 1', rirN: n => `${n} w zapasie`,
-  setS: 'Seria', tagW: 'R', tagTop: 'Top', tagB: 'B', tagK: 'K', leftS: 'L', rightS: 'P', restS: 'Przerwa', platesS: 'Talerze', setsDoneOf: (a, b) => `${a}/${b} serii`,
+  setS: 'Seria', tagW: 'R', tagTop: 'Top', tagB: 'B', tagK: 'K', leftS: 'L', rightS: 'P', restS: 'Przerwa', platesS: 'Talerze', setsDoneOf: (a, b) => `${a} z ${b} serii`,
   tgtLbl: 'Cel', tgtShort: r => `cel ${r}`, colSum: (a, b) => `${a}/${b} serii`, expand: 'Rozwiń', collapse: 'Zwiń', exMenu: 'Menu ćwiczenia',
-  conLess: 'Mniej:', conMore: 'Więcej:', conType: 'Wpisz', conDel: 'Usuń cyfrę', conPadDone: 'Gotowe', conSame: 'Jak ostatnio', prevS: 'Poprz.', conSave: 'Zapisz zmiany', conLog: n => `Zapisz serię ${n}`,
+  conLess: 'Mniej:', conMore: 'Więcej:', conType: 'Wpisz', conDel: 'Usuń cyfrę', conPadDone: 'Gotowe', conComma: 'Przecinek', conHide: 'Zamknij klawiaturę', conSame: 'Jak ostatnio', prevS: 'Poprz.', conSave: 'Zapisz zmiany', conLog: n => `Zapisz serię ${n}`,
   feel_easy: 'Łatwo', feel_ok: 'Zgodnie z planem', feel_hard: 'Ciężko',
   viewTitle: 'Widok treningu', viewMode: 'Tryb', view_simple: 'Prosty', view_advanced: 'Zaawansowany',
   view_simpleD: 'Tylko to, co potrzebne do zapisu: ćwiczenie, seria, poprzedni wynik, pola i zatwierdzenie.', view_advancedD: 'Do tego podpowiedzi ciężaru, automatyczna przerwa, wskazówki planu i zdjęcia.',
@@ -418,9 +418,9 @@ Object.assign(STR.en, {
   calibText: 'After warming up, take a load you can do about 8 reps with. Do reps until you believe 2 are left. Remember that number, then keep going as long as form holds. Stop at a form change.\n\nThe app compares your call with what really happened.',
   calibSafety: 'Do not do this on a heavy squat without safeties. A bench with safeties, a machine or a leg press is safer.',
   warmupL: 'warm-up', feelS: 'feel', rir0: 'to failure', rirMaybe: 'maybe 1', rirN: n => `${n} in reserve`,
-  setS: 'Set', tagW: 'W', tagTop: 'Top', tagB: 'B', tagK: 'C', leftS: 'L', rightS: 'R', restS: 'Rest', platesS: 'Plates', setsDoneOf: (a, b) => `${a}/${b} sets`,
+  setS: 'Set', tagW: 'W', tagTop: 'Top', tagB: 'B', tagK: 'C', leftS: 'L', rightS: 'R', restS: 'Rest', platesS: 'Plates', setsDoneOf: (a, b) => `${a} of ${b} sets`,
   tgtLbl: 'Target', tgtShort: r => `target ${r}`, colSum: (a, b) => `${a}/${b} sets`, expand: 'Expand', collapse: 'Collapse', exMenu: 'Exercise menu',
-  conLess: 'Less:', conMore: 'More:', conType: 'Type', conDel: 'Delete digit', conPadDone: 'Done', conSame: 'Same as last', prevS: 'Prev.', conSave: 'Save changes', conLog: n => `Log set ${n}`,
+  conLess: 'Less:', conMore: 'More:', conType: 'Type', conDel: 'Delete digit', conPadDone: 'Done', conComma: 'Decimal point', conHide: 'Close keypad', conSame: 'Same as last', prevS: 'Prev.', conSave: 'Save changes', conLog: n => `Log set ${n}`,
   feel_easy: 'Easy', feel_ok: 'As planned', feel_hard: 'Hard',
   viewTitle: 'Workout view', viewMode: 'Mode', view_simple: 'Simple', view_advanced: 'Advanced',
   view_simpleD: 'Only what logging needs: exercise, set, previous result, fields and confirm.', view_advancedD: 'Plus weight suggestions, automatic rest, plan tips and photos.',
@@ -509,7 +509,7 @@ Object.assign(STR.en, {
   runDoneTitle: 'Nice run', runDonePace: (p, avg, d) => (d > 0 ? `Pace ${p}/km, ${d} s faster than your 30-day average (${avg}).` : d < 0 ? `Pace ${p}/km, ${-d} s slower than your 30-day average (${avg}).` : `Pace ${p}/km, same as your 30-day average.`), runDoneLongest: 'Longest run this month.', runDoneWeek: (n, km) => `This week: ${n} ${n === 1 ? 'run' : 'runs'}, ${km} km.`,
   audioMode: 'Sound and music', audioMix: 'Alongside music', audioLoud: 'Even in silent mode', audioModeD: 'Alongside music: the rest beep plays over Spotify and other apps without stopping them, but the iPhone silent switch mutes it. Even in silent mode: the beep always plays, but the iPhone may pause your music during the rest.',
   progSince: (d, x) => `${x} kg since ${d}`, planSettings: 'Plan settings', secWorkout: 'Workout', secSound: 'Sound', secData: 'Data and backup',
-  otherDay: 'Other day', nOfM: (a, b) => `${a} of ${b}`, setsN: n => (n === 1 ? '1 set' : `${n} sets`),
+  otherDay: 'Other day', nextLbl: 'Up next', conNextTo: f => `Next: ${f}`, moveS: 'Move', nOfM: (a, b) => `${a} of ${b}`, setsN: n => (n === 1 ? '1 set' : `${n} sets`),
   nowTag: 'Now', todayLbl: 'Today', goalShort: 'goal', thenLbl: 'then', firstShort: 'First time', exInfo: 'About the exercise', whyLbl: 'Why this load', cueLbl: 'Tip',
   renamePlan: 'Rename plan', renameDay: 'Rename day', activeOn: 'Active', skipToday: d => `Skip: ${d}`, restMin: s => (s % 60 === 0 ? `${s / 60} min` : s > 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min` : `${s} s`),
   focusMode: 'Focus mode', focusModeD: 'During a workout only the current exercise is open, the rest collapse to one line.', calmMode: 'Calm mode', calmModeD: 'No vibration, reward animations or post-workout summary screen.',
@@ -550,6 +550,8 @@ const I = {
   pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
   sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>',
   move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l4-4 4 4M12 2v20M8 18l4 4 4-4"/></svg>',
+  bksp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>',
+  right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   ainfo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
   more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
   tally: '<svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="229" fill="#56692A"/><path fill="none" stroke="#FFFFFF" stroke-width="93.3" stroke-linecap="round" d="M414.5 291.8L293.7 732.7"/><path fill="none" stroke="#FFFFFF" stroke-width="93.3" stroke-linecap="round" d="M585.6 291.8L468.6 732.7"/><path fill="none" stroke="#FFFFFF" stroke-width="93.3" stroke-linecap="round" d="M758.4 291.8L641.5 732.7"/><path fill="none" stroke="#FFFFFF" stroke-width="80.5" stroke-linecap="round" d="M179.1 605.8L843.9 441.9"/></svg>',
@@ -1778,6 +1780,8 @@ function prevShort(p, ex, s) {
   const log = ex.logging; const r = normRpe(p.rpe);
   return `${fmtSet(p, ex)}${r != null ? ' @' + fmtN(r) : (log !== 'T' && s.kind !== 'warmup' ? ' @–' : '')}`;
 }
+/* 0.21: the previous result of this set, short, under its number (60×8 @10) */
+function prevShort(p, ex) { const q = normRpe(p.rpe); return fmtSet(p, ex) + (q != null ? ` @${fmtN(q)}` : ''); }
 function setGrid(it) {
   const c = gridCtx(it), ex = c.ex, log = c.log, fields = setFields(log);
   const con = S.con && S.con.i === it.id ? S.con : null;
@@ -1786,17 +1790,19 @@ function setGrid(it) {
     const ph = setPh(it, idx, c); const p = ph.p;
     const editing = con && con.s === s.id;
     const val = k => (s[k] !== '' && s[k] != null ? fmtN(num(s[k])) : '');
-    const btn = k => { const v = val(k); return `<button class="fv ${v ? '' : 'ph'} ${editing && con.f === k ? 'on' : ''}" data-a="con-open" data-i="${it.id}" data-s="${s.id}" data-k="${k}" data-ph="${esc(ph[k])}" aria-label="${esc(fieldUnit(k, log) + ' ' + (v || ph[k] || ''))}">${esc(v || ph[k] || '–')}</button>`; };
+    const typed = k => (editing && con.f === k && con.buf != null && con.buf !== '' ? con.buf.replace('.', S.settings.lang === 'pl' ? ',' : '.') : '');
+    const caret = k => (editing && con.f === k ? '<i class="caret" aria-hidden="true"></i>' : '');
+    const btn = k => { const v = typed(k) || val(k); return `<button class="fv ${v ? '' : 'ph'} ${editing && con.f === k ? 'on' : ''}" data-a="con-open" data-i="${it.id}" data-s="${s.id}" data-k="${k}" data-ph="${esc(ph[k])}" aria-label="${esc(fieldUnit(k, log) + ' ' + (v || ph[k] || ''))}">${esc(v || ph[k] || '–')}${caret(k)}</button>`; };
     const r = s.rpe ? fmtN(num(s.rpe)) : '';
     const cells = fields.length === 1 ? btn(fields[0]) + '<span></span>' : btn(fields[0]) + btn(fields[1]);
     const prevAria = !p ? t('prevNone') : `${t('prev')}: ${fmtSet(p, ex)}${normRpe(p.rpe) != null ? ', RPE ' + fmtN(normRpe(p.rpe)) : ', ' + t('prevNoRpe')}`;
     const flags = `${ph.amrap ? '<span class="side-tag amrap">AMRAP</span>' : ''}${s.pr && s.pr.length ? `<span class="pr-badge" title="${esc(prLabel(s.pr))}">PR</span>` : ''}${s.fail ? `<span class="side-tag set-flag">${esc(t('failTag'))}</span>` : ''}${s.drop ? `<span class="side-tag set-flag">${esc(t('dropTag'))}</span>` : ''}${s.note ? '<span class="side-tag set-flag" aria-hidden="true">✎</span>' : ''}`;
     return `<div class="set ${s.kind === 'top' ? 'is-top' : ''} ${s.kind === 'warmup' ? 'warm' : ''} ${s.done ? 'done' : ''} ${idx === cur ? 'cur' : ''} ${editing ? 'edit' : ''} ${S._justDone === s.id ? 'just' : ''} ${S._justDone === s.id && s.pr && s.pr.length ? 'just-pr' : ''}" data-set="${s.id}">
-      <button type="button" class="kind kind-btn ${s.kind === 'top' ? 'top' : ''}" data-a="set-menu" data-i="${it.id}" data-s="${s.id}" aria-label="${esc(t('setMenuAria') + ': ' + setLabel(it, s) + '. ' + prevAria)}"><span class="kl">${esc(setTag(it, s))}</span>${idx === cur && !s.done ? `<span class="now">${esc(t('nowTag'))}</span>` : ''}${flags ? `<span class="fl">${flags}</span>` : ''}</button>${cells}<button class="fv rpe ${r ? '' : 'ph'} ${!r && ph.rpe.includes('-') ? 'rng' : ''}" data-a="con-open" data-i="${it.id}" data-s="${s.id}" data-k="rpe" data-ph="${esc(ph.rpe)}" aria-label="RPE ${esc(r || ph.rpe)}">${esc(r || ph.rpe || '–')}</button>
+      <button type="button" class="kind kind-btn ${s.kind === 'top' ? 'top' : ''}" data-a="set-menu" data-i="${it.id}" data-s="${s.id}" aria-label="${esc(t('setMenuAria') + ': ' + setLabel(it, s) + '. ' + prevAria)}"><span class="kl">${esc(setTag(it, s))}</span>${p ? `<span class="pv">${esc(prevShort(p, ex))}</span>` : ''}${flags ? `<span class="fl">${flags}</span>` : ''}</button>${cells}<button class="fv rpe ${r ? '' : 'ph'} ${editing && con.f === 'rpe' ? 'on' : ''}" data-a="con-open" data-i="${it.id}" data-s="${s.id}" data-k="rpe" data-ph="${esc(ph.rpe)}" aria-label="RPE ${esc(r || '–')}">${esc(r || '–')}</button>
       <button class="check" data-a="set-done" data-i="${it.id}" data-s="${s.id}" aria-label="${esc(t('done') + ': ' + setLabel(it, s))}" aria-pressed="${s.done}">${s.done ? I.check : ''}</button></div>`;
   }).join('');
   const h = fields.length === 1 ? `<span>${esc(fieldUnit(fields[0], log))}</span><span></span>` : `<span>${esc(fieldUnit(fields[0], log))}</span><span>${esc(fieldUnit(fields[1], log))}</span>`;
-  return `<div class="sets"><div class="set-head"><span>${esc(t('setS'))}</span>${h}<span>RPE</span><span></span></div>${rows}</div>`;
+  return `<div class="sets"><div class="set-head"><span># · ${esc(t('prevS'))}</span>${h}<span>RPE</span><span></span></div>${rows}</div>`;
 }
 
 /* ---------- set console (0.18): weight and reps with steps or a number pad, RPE in one tap, log ---------- */
@@ -1808,24 +1814,23 @@ function conHtml() {
   const typing = k => c.f === k && c.buf != null && c.buf !== '';
   const shown = k => (typing(k) ? c.buf.replace('.', S.settings.lang === 'pl' ? ',' : '.') : s[k] !== '' && s[k] != null ? fmtN(num(s[k])) : (ph[k] || '–'));
   const isPh = k => !typing(k) && !(s[k] !== '' && s[k] != null);
-  // 0.19: the steppers sit on the selected tile only, so each one keeps a full 48 px target; the other tiles are tabs
-  const tile = k => c.f === k ? `<div class="ct on"><button class="pm" data-a="con-step" data-k="${k}" data-v="${-step(k)}" aria-label="${esc(t('conLess') + ' ' + fieldUnit(k, log))}">−</button><button class="mid" data-a="con-pad" data-k="${k}" aria-pressed="true" aria-label="${esc(fieldUnit(k, log))}"><b class="${isPh(k) ? 'ph' : ''}">${esc(shown(k))}</b><small>${esc(fieldUnit(k, log))}</small></button><button class="pm" data-a="con-step" data-k="${k}" data-v="${step(k)}" aria-label="${esc(t('conMore') + ' ' + fieldUnit(k, log))}">+</button></div>`
-    : `<button class="ct tab" data-a="con-pad" data-k="${k}" aria-pressed="false" aria-label="${esc(fieldUnit(k, log))}"><span class="mid"><b class="${isPh(k) ? 'ph' : ''}">${esc(shown(k))}</b><small>${esc(fieldUnit(k, log))}</small></span></button>`;
+  const order = [...fields, 'rpe']; const nx = order[order.indexOf(c.f) + 1];
   const feel = S.active.effort === 'fixed' && s.target && s.target.rpe != null;
   const r = normRpe(s.rpe);
-  const rpeTile = `<button class="ct rp ${c.f === 'rpe' ? 'on' : ''}" data-a="con-pad" data-k="rpe" aria-pressed="${c.f === 'rpe'}"><span class="mid"><b class="${r == null ? 'ph' : ''}">${r == null ? esc(ph.rpe || '–') : fmtN(r)}</b><small>${feel ? esc(t('feelS')) : 'RPE'}</small></span></button>`;
-  const H = (STR[S.settings.lang] || STR.pl).rpeHints || {};
+  const fName = k => (k === 'rpe' ? (feel ? t('feelS') : 'RPE') : String(fieldUnit(k, log) || '').toLowerCase());
+  const st = step(c.f), stS = fmtN(st);
   const body = c.f === 'rpe'
     ? (feel ? `<div class="con-grid three" role="group" aria-label="${esc(t('feelTitle'))}">${['easy', 'ok', 'hard'].map(f => `<button class="${s.feel === f ? 'on' : ''}" data-a="con-feel" data-v="${f}">${esc(t('feel_' + f))}</button>`).join('')}</div>`
       : `<div class="con-grid" role="group" aria-label="RPE">${[6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(v => `<button class="${r === v ? 'on' : ''}" data-a="con-rpe" data-v="${v}" aria-pressed="${r === v}"><b>${fmtN(v)}</b><small>${esc(rirLabel(v))}</small></button>`).join('')}</div>`)
-    : `<div class="con-pad" role="group" aria-label="${esc(t('conType'))}">${['7', '8', '9', 'del', '4', '5', '6', '.', '1', '2', '3', '0'].map(k => `<button data-a="con-key" data-v="${k}" ${k === 'del' ? `aria-label="${esc(t('conDel'))}"` : ''}>${k === 'del' ? '⌫' : k}</button>`).join('')}</div>`;
-  const p = ph.p;
+      + `<button class="btn primary block con-save" data-a="con-log">${I.check}<span>${esc(s.done ? t('conSave') : t('conLog', setTag(it, s)))}</span></button>`
+    : `<div class="con-pad" role="group" aria-label="${esc(t('conType'))}">${['1', '2', '3', 'del', '4', '5', '6', 'minus', '7', '8', '9', 'plus', '.', '0'].map(k =>
+        k === 'del' ? `<button class="fn" data-a="con-key" data-v="del" aria-label="${esc(t('conDel'))}">${I.bksp}</button>`
+        : k === 'minus' || k === 'plus' ? `<button class="fn st" data-a="con-step" data-k="${c.f}" data-v="${k === 'minus' ? -st : st}" aria-label="${esc((k === 'minus' ? t('conLess') : t('conMore')) + ' ' + stS + ' ' + fName(c.f))}">${k === 'minus' ? '−' : '+'}${esc(stS)}</button>`
+        : k === '.' ? `<button data-a="con-key" data-v="." aria-label="${esc(t('conComma'))}" ${c.f === 'reps' ? 'disabled' : ''}>${S.settings.lang === 'pl' ? ',' : '.'}</button>`
+        : `<button data-a="con-key" data-v="${k}">${k}</button>`).join('')}<button class="next" data-a="con-next">${esc(t('conNextTo', fName(nx)))}${I.right}</button></div>`;
   return `<div class="con ${S._conEnter ? 'enter' : ''}" id="con" role="group" aria-label="${esc(exName(it.exId) + ', ' + setLabel(it, s))}">
-    <div class="con-ctx"><span class="grow"><b>${esc(exName(it.exId))}</b> · ${esc(setLabel(it, s))}</span><button class="icon-btn" data-a="con-close" aria-label="${esc(t('close'))}">${I.x}</button></div>
-    <div class="con-prev">${esc(p ? `${t('prev')}: ${fmtSet(p, ex)}${normRpe(p.rpe) != null ? ' · RPE ' + fmtN(normRpe(p.rpe)) : ' · ' + t('prevNoRpe')}` : t('prevNone'))}${s.target && s.target.reps ? ` · ${esc(t('tgtShort', s.target.reps + targetUnit(it.exId) + (s.target.rpe != null ? ' @' + fmtN(s.target.rpe) + (s.target.rpeMax > s.target.rpe ? '–' + fmtN(s.target.rpeMax) : '') : '')))}` : ''}</div>
-    <div class="con-vals ${fields.length === 1 ? 'one' : ''}" style="grid-template-columns:${fields.map(k => (c.f === k ? '2fr' : '1fr')).join(' ')} ${c.f === 'rpe' ? '1.4fr' : '1fr'}">${fields.map(tile).join('')}${rpeTile}</div>
-    ${body}
-    <div class="con-acts"><button class="btn" data-a="con-same" ${!p ? 'disabled' : ''}>${esc(t('conSame'))}</button><button class="btn primary" data-a="con-log">${I.check}${esc(s.done ? t('conSave') : t('conLog', setTag(it, s)))}</button></div></div>`;
+    <div class="con-ctx"><b class="grow">${esc(t('setS'))} ${esc(setTag(it, s))} · ${esc(fName(c.f))}</b><button class="icon-btn" data-a="con-close" aria-label="${esc(t('conHide'))}">${I.down}</button></div>
+    ${body}</div>`;
 }
 const rirLabel = v => (v >= 10 ? t('rir0') : v >= 9.5 ? t('rirMaybe') : t('rirN', String(Math.round((10 - v) * 2) / 2).replace('.', S.settings.lang === 'pl' ? ',' : '.')));
 function conCommit() {
@@ -2001,7 +2006,7 @@ function vWorkout() {
     const g = gi[it.id];
     if (focus && it.id !== fid) {
       const done = it.sets.filter(x => x.done).length, total = it.sets.length, fin = total > 0 && done === total;
-      return `<button class="ex-mini ${fin ? 'finished' : ''}" data-a="focus-item" data-i="${it.id}" data-item="${it.id}"><span class="name">${g ? `<span class="gtag">${g.label}</span> ` : ''}${esc(exName(it.exId))}</span><span class="meta">${done}/${total}</span>${fin ? I.check : ''}</button>`;
+      return `<button class="ex-mini ${fin ? 'finished' : ''}" data-a="focus-item" data-i="${it.id}" data-item="${it.id}"><span class="name">${g ? `<span class="gtag">${g.label}</span> ` : ''}${esc(exName(it.exId))}</span><span class="meta">${esc(t('nOfM', done, total))}</span>${fin ? I.check : ''}</button>`;
     }
     const prSets = it.sets.filter(x => x.pr && x.pr.length);
     const prCard = prSets.length ? `<div class="pr-card ${S._justPR === it.id ? 'pop' : ''}"><b>PR</b><span>${esc(fmtSet(prSets[prSets.length - 1], ex))} · ${esc(prLabel([...new Set(prSets.flatMap(x => x.pr))]))}</span></div>` : '';
@@ -2013,7 +2018,6 @@ function vWorkout() {
       : med ? `<button class="ex-name" data-a="${mediaOf(it.exId) ? 'media-open' : 'media-edit'}" data-v="${esc(it.exId)}">${esc(exName(it.exId))}</button>` : `<h3 class="ex-name">${esc(exName(it.exId))}</h3>`;
     const cueTxt = cuesOn && it.cues && it.cues.length ? it.cues : [];
     const rpeT = it.rpe != null ? ` · RPE ${fmtN(it.rpe)}${it.rpeMax != null && it.rpeMax > it.rpe ? '–' + fmtN(it.rpeMax) : ''}` : it.pct ? ` · ${fmtN(it.pct)}% 1RM` : '';
-    const restBtn = pref('autoRest') ? '' : `<button class="chip" data-a="rest-start" data-i="${it.id}" aria-label="${esc(t('restStart'))}">${I.play.replace('<svg ', '<svg width="14" height="14" ')} ${esc(fmtClock(it.rest || 0))}</button>`;
     const best = it.sets.filter(x => x.done && num(x.weight) != null).sort((a, b) => num(b.weight) - num(a.weight))[0];
     return `<section class="ex-card ${col ? 'col' : ''} ${g ? 'grp' + (g.first ? ' g-first' : '') + (g.last ? ' g-last' : '') : ''} ${L && L.ids.includes(it.id) ? 'lsel' : ''}" data-item="${it.id}" aria-label="${esc(exName(it.exId))}">
       <div class="ex-head">${med && mediaOf(it.exId) ? mediaThumb(it.exId) : ''}<div class="ex-titles"><div class="ex-name-row" data-lp="${it.id}">${nameEl}</div>${col ? `<div class="ex-eb">${esc(t('colSum', doneN, it.sets.length)) + (best ? ' · ' + esc(fmtSet(best, ex)) : '')}</div>` : g ? `<div class="ex-eb"><span class="gtag">${g.label}</span> ${esc(t('supTag'))}</div>` : ''}</div>
@@ -2023,22 +2027,29 @@ function vWorkout() {
       ${note && note.text ? `<details class="fold note-d"><summary><span class="lbl">${esc(t('note'))}</span><span class="peek">${esc(note.text)}</span></summary><div class="note-full">${esc(note.text)}</div><button class="btn small ghost" data-a="note" data-v="${esc(it.exId)}">${esc(t('edit'))}</button></details>` : ''}
       ${it.pct ? `<div class="ex-meta"><button class="chip" data-a="orm-open" data-v="${esc(it.exId)}">${(o => esc(o ? `1RM ${fmtN(o.kg)} kg` : t('ormSet')))(oneRm(it.exId))}</button></div>` : ''}
       ${setGrid(it)}
-      <div class="set-actions"><div class="pm-sets" role="group" aria-label="${esc(t('setS'))}"><button class="btn small sq" data-a="add-set" data-i="${it.id}" aria-label="${esc(t('setPlusA'))}">${I.plus}</button><button class="btn small sq" data-a="set-minus" data-i="${it.id}" aria-label="${esc(t('setMinusA'))}" ${it.sets.length ? '' : 'disabled'}>${I.minus}</button></div><span class="grow"></span>${restBtn}<button class="linkish rest-l" data-a="rest-edit" data-i="${it.id}">${esc(t('restS').toLowerCase())} ${esc(fmtClock(it.rest || 0))}</button></div>`}
+      <div class="set-actions"><div class="pm-sets" role="group" aria-label="${esc(t('setS'))}"><button class="btn small sq" data-a="add-set" data-i="${it.id}" aria-label="${esc(t('setPlusA'))}">${I.plus}</button><button class="btn small sq" data-a="set-minus" data-i="${it.id}" aria-label="${esc(t('setMinusA'))}" ${it.sets.length ? '' : 'disabled'}>${I.minus}</button></div><span class="grow"></span><button class="linkish rest-l" data-a="rest-edit" data-i="${it.id}">${esc(t('restS').toLowerCase())} ${esc(fmtClock(it.rest || 0))}</button></div>`}
     </section>`;
-  }).join('');
+  });
+  // 0.21: in focus mode the exercises after the open one sit in one "Up next" card, the finished ones before it stay as lines
+  let cardsHtml = cards.join('');
+  if (focus && fid) {
+    const k = a.items.findIndex(x => x.id === fid);
+    const after = cards.slice(k + 1).join('');
+    cardsHtml = cards.slice(0, k + 1).join('') + (after ? `<section class="next-card" aria-label="${esc(t('nextLbl'))}"><div class="eyebrow">${esc(t('nextLbl'))}</div>${after}</section>` : '');
+  }
   const doneAll = a.items.reduce((x, it) => x + it.sets.filter(y => y.done).length, 0), totalAll = a.items.reduce((x, it) => x + it.sets.length, 0);
   const curIt = (S.con && findItem(S.con.i)) || a.items.find(x => x.sets.some(y => !y.done));
   const tl = S.timer ? Math.max(0, Math.ceil((S.timer.endAt - now()) / 1000)) : 0;
   document.body.classList.toggle('con-open', !!S.con);
   return `<main class="screen workout ${S.con ? 'con-on' : ''}">${linkBar()}
     <div class="wk-bar"><button class="icon-btn" data-a="nav" data-v="today" aria-label="${esc(t('back'))}">${I.down}</button>
-      <button class="tool ${S.timer ? 'on' : ''}" data-a="wk-timer" aria-label="${esc(S.timer ? t('restTimer') : t('restStart'))}">${I.clock}<span>${S.timer ? `<b id="wk-rest">${fmtClock(tl)}</b>` : esc(t('restS'))}</span></button>
+      <button class="tool ${S.timer ? 'on' : ''}" data-a="wk-timer" aria-label="${esc(S.timer ? t('restTimer') : t('restStart'))}">${I.clock}<span>${S.timer ? `<b id="wk-rest">${fmtClock(tl)}</b>` : `<b>${esc(fmtClock(curIt ? curIt.rest || S.settings.restI || 0 : S.settings.restI || 0))}</b>`}</span></button>
       ${curIt && isBarEx(curIt.exId) ? `<button class="tool" data-a="plates-open" data-v="${curIt.id}" aria-label="${esc(t('plateCalc'))}">${I.plate}<span>${esc(t('platesS'))}</span></button>` : ''}
       <span class="clock-w"><span class="clock" id="wclock">${fmtDur(now() - a.startedAt)}</span><span class="num">${esc(t('setsDoneOf', doneAll, totalAll))}</span></span>
       <button class="btn small fin" data-a="finish">${esc(t('finish'))}</button></div>
     <div class="wk-prog" aria-hidden="true"><i style="width:${totalAll ? Math.round(doneAll / totalAll * 100) : 0}%"></i></div>
     ${a.notes && a.notes.length ? `<div class="info wk-notes">${a.notes.map(n => `<div>${esc(n)}</div>`).join('')}</div>` : ''}
-    ${cards || `<div class="empty">${esc(t('addExercise'))}</div>`}
+    ${cardsHtml || `<div class="empty">${esc(t('addExercise'))}</div>`}
     <div class="workout-foot"><button class="btn block" data-a="session-add-ex">${I.plus.replace('<svg ', '<svg width="18" height="18" ')} ${esc(t('addExercise'))}</button>
       <button class="btn block ghost danger-t" data-a="discard">${esc(t('discard'))}</button></div>
     ${S.con ? conHtml() : logDock(a)}
@@ -3060,7 +3071,7 @@ function renderSheet() {
     if (!it || !e) { body = head(t('exInfo')); } else {
       const g = it.sug; const why = g && pref('showSug') ? t('why_' + g.why, g.d || {}) : '';
       const cues = pref('showCues') ? it.cues || [] : [];   // "Wskazówki i opisy" off: no tips and no method here either
-      body = `${head(exName(it.exId))}<div class="muted">${esc([e.primary && e.primary.length ? e.primary.map(muscleName).join(', ') : '', equipName(e.equipment), it.method && pref('showCues') ? methodName(it.method) : ''].filter(Boolean).join(' · '))}</div>
+      body = `${head(exName(it.exId))}
         ${why && why.indexOf('why_') !== 0 ? `<div><label>${esc(t('whyLbl'))}</label><div>${esc(why)}</div></div>` : ''}
         ${cues.length ? `<div><label>${esc(t('cueLbl'))}</label>${cues.map(c => `<div>${esc(c)}</div>`).join('')}</div>` : ''}
         <div class="btn-row"><button class="btn" data-a="scheme-info" data-i="${it.id}">${esc(t('progression'))}</button></div>`;
@@ -3435,7 +3446,7 @@ const A = {
   'sheet-close': () => { if (S.sheet && S.sheet.type === 'mediaEdit') { A['media-done'](); return; } if (S.sheet && (S.sheet.type === 'why' || S.sheet.type === 'weeks' || S.sheet.type === 'confirm') && S.sheet.back) openSheet(S.sheet.back); else closeSheet(); },
   scrim: (el, ev) => { if (ev.target === el) closeSheet(); },
   'confirm-yes': () => { const f = S._onYes; closeSheet(); if (f) f(); },
-  'pop-pick': el => { const f = S.pop && S.pop.handlers && S.pop.handlers[el.dataset.v]; closePop(); if (f) f(); },
+  'pop-pick': el => { const f = S.pop && S.pop.handlers && S.pop.handlers[el.dataset.v]; const a = S._popAnchor; closePop(); if (f) f(); if (!S.pop && a && document.contains(a)) a.focus({ preventScroll: true }); },
   'day-toggle': el => { const [tp, d] = tplDay(el.dataset.d); if (!d) return; const open = S.planOpen || (S.planOpen = {}); const di = tp.days.indexOf(d); const cur = open[d.id] != null ? open[d.id] : di === 0; open[d.id] = !cur; render(); },
   'plan-rename': () => { const tp = S.templates.find(x => x.id === S.viewArg); if (tp) openSheet({ type: 'nameEdit', kind: 'plan', id: tp.id, val: tp.name }); },
   'name-save': () => {
@@ -3529,13 +3540,13 @@ const A = {
     const [, d] = tplDay(el.dataset.d); const it = d.items.find(x => x.id === el.dataset.i); if (!it) return; const i = d.items.indexOf(it);
     openPop(el, { title: exName(it.exId), items: [
       { id: 'set', label: t('itemSettings'), icon: 'sliders' }, { id: 'swap', label: t('subsTitle'), icon: 'swap' },
-      ...(i > 0 ? [{ id: 'up', label: t('moveUp'), icon: 'up' }] : []), ...(i < d.items.length - 1 ? [{ id: 'down', label: t('moveDown'), icon: 'down' }] : []),
+      ...(d.items.length > 1 ? [{ id: 'mv', label: t('moveS'), icon: 'move' }] : []),
       { id: 'lnk', label: t('supBtn'), icon: 'link' }, { id: 'del', label: t('remove'), icon: 'trash', danger: true, sep: true }],
       handlers: {
         set: () => A['edit-item'](el),
         swap: () => openSheet({ type: 'subs', dayId: d.id, itemId: it.id }),
-        up: () => A['item-up'](el),
-        down: () => { d.items.splice(i, 1); d.items.splice(i + 1, 0, it); normGroups(d.items); saveTemplates(); render(); },
+        mv: () => openPop(el, { title: t('moveS') + ': ' + exName(it.exId), items: [...(i > 0 ? [{ id: 'up', label: t('moveUp'), icon: 'up' }] : []), ...(i < d.items.length - 1 ? [{ id: 'down', label: t('moveDown'), icon: 'down' }] : [])],
+          handlers: { up: () => A['item-up'](el), down: () => { d.items.splice(i, 1); d.items.splice(i + 1, 0, it); normGroups(d.items); saveTemplates(); render(); } } }),
         lnk: () => A['item-link'](el),
         del: () => A['item-del'](el),
       } });
@@ -3712,6 +3723,11 @@ const A = {
     const tg = +s.target.rpe; const v = { easy: Math.max(5, tg - 2), ok: tg, hard: Math.min(10, tg + 1.5) }[el.dataset.v];
     s.rpe = String(normRpe(v)); s.feel = el.dataset.v; if (s.done) s.pr = detectPR(it.exId, s); saveActive(); render();
   },
+  'con-next': () => {
+    conCommit(); const c = S.con; if (!c) return; const it = findItem(c.i); if (!it) return;
+    const order = [...setFields((S.ex.get(it.exId) || {}).logging), 'rpe']; const nx = order[order.indexOf(c.f) + 1] || 'rpe';
+    c.f = nx; c.buf = nx === 'rpe' ? null : ''; render(); scrollToSet(c.s);
+  },
   'con-same': () => {
     const it = findItem(S.con.i); const s = it.sets.find(x => x.id === S.con.s); const p = setPh(it, it.sets.indexOf(s)).p; if (!p) return;
     for (const k of ['weight', 'reps', 'time', 'dist']) if (p[k] !== '' && p[k] != null) s[k] = String(p[k]);
@@ -3722,6 +3738,7 @@ const A = {
     const it = findItem(S.con.i); const s = it && it.sets.find(x => x.id === S.con.s); if (!s) { S.con = null; render(); return; }
     if (!s.done) completeSet(it, s); else s.pr = detectPR(it.exId, s);
     S.con = conNext(it, s);
+    if (S.con) { const ni = findItem(S.con.i); S.con.f = setFields((S.ex.get(ni.exId) || {}).logging)[0]; S.con.buf = ''; } // the next set starts on its first field
     let advance = null;
     if (focusOn() && it.sets.every(x => x.done)) { const nx = S.active.items.find(x => x !== it && x.sets.some(y => !y.done)); if (nx) { S.focusId = nx.id; advance = nx.id; } }
     saveActive(); render();
@@ -3925,7 +3942,7 @@ const A = {
       { id: 'del', label: t('remove'), danger: true }];
     let handlers;
     const more = () => openSheet({ type: 'menu', title: exName(it.exId), items: rest, handlers });
-    openSheet({ type: 'menu', title: exName(it.exId), sub: ex ? [ex.primary && ex.primary[0] ? muscleName(ex.primary[0]) : '', equipName(ex.equipment)].filter(Boolean).join(' · ') : '',
+    openSheet({ type: 'menu', title: exName(it.exId), sub: ex ? [ex.primary && ex.primary.length ? ex.primary.map(muscleName).join(', ') : '', equipName(ex.equipment), it.method && pref('showCues') ? methodName(it.method) : ''].filter(Boolean).join(' · ') : '',
       tools: [{ id: 'note', label: t('toolNote'), icon: 'note' }, { id: 'swap', label: t('toolSwap'), icon: 'swap' }, { id: 'rest', label: t('toolRest'), icon: 'clock', meta: fmtClock(it.rest || 0) }, { id: 'hist', label: t('toolHist'), icon: 'hist' }],
       items: [{ id: 'more', label: t('moreMenu'), more: true }],
       handlers: handlers = {
@@ -4623,6 +4640,7 @@ async function boot() {
   if (S.active) S.view = 'workout';
   try { if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(v => { S._persisted = v; }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(v => { S._persisted = !!v; }).catch(() => {}); } catch (e) {}
   render();
+  if (!S.settings.ui021) { if (S.settings.focus === false) delete S.settings.focus; S.settings.ui021 = true; persist('settings'); }
   // 0.21: the "data stays on this phone" note opens once on a first start (tests set repsmith.nointro to skip it)
   try { if (!S.settings.seenIntro && !S.sessions.length && !sessionStorage.getItem('repsmith.nointro')) openSheet({ type: 'intro' }); } catch (e) {}
   settleSplash('ready');

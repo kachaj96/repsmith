@@ -4,6 +4,7 @@ _OUT = _os.path.join(_tf.gettempdir(), "repsmith-shots"); _os.makedirs(_OUT, exi
 import subprocess, sys, time, os
 from playwright.sync_api import sync_playwright
 import _nosplash  # noqa: F401  (the start animation is tested in e2e_splash.py)
+from _nosplash import con_log, con_field
 SH = _OUT; os.makedirs(SH, exist_ok=True)
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8771", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 errs = []; P = F = 0
@@ -54,8 +55,8 @@ try:
     for j in range(c0.locator(".set").count()):
         s = c0.locator(".set").nth(j); s.locator("button.fv[data-k=weight]").click()
         for k in "100": p.locator(f'#con button[data-a=con-key][data-v="{k}"]').click()
-        p.locator("#con button[data-a=con-pad][data-k=reps]").click(); p.locator('#con button[data-a=con-key][data-v="5"]').click()
-        p.locator("#con button[data-a=con-log]").click(); p.wait_for_timeout(60)
+        con_field(p, "reps"); p.locator('#con button[data-a=con-key][data-v="5"]').click()
+        con_log(p); p.wait_for_timeout(60)
     click(p, "button[data-a=finish]"); click(p, "button[data-a=summary-save]"); p.wait_for_timeout(300)
     click(p, "button[data-a=nav][data-v=today]"); click(p, "button[data-a=start-day]")
     if p.locator("button[data-a=ready-pick]").count(): click(p, "button[data-a=ready-pick][data-v='']")

@@ -2,6 +2,7 @@
 import os as _os, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 import _nosplash  # noqa: F401
+from _nosplash import con_log, con_field
 _APP = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", ".."))
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8783", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 def tap(loc):  # 0.19: bring the field below the sticky bar and above the console first
@@ -59,8 +60,8 @@ try:
     p.locator("#sheet button[data-a=sheet-close]").first.click(); p.wait_for_timeout(150)
     card.locator("button[data-a=set-done]").nth(1).click(); p.wait_for_timeout(200)
     ok(p.locator("#timer").count() == 0, "auto rest off: no timer after a set")
-    ok(card.locator("button[data-a=rest-start]").count() == 1, "manual rest button shown")
-    card.locator("button[data-a=rest-start]").click(); p.wait_for_timeout(150)
+    ok(card.locator("button[data-a=rest-start]").count() == 0 and ":" in p.locator(".wk-bar button[data-a=wk-timer]").inner_text(), "0.21: no separate rest button on the card, the rest button on top shows the time")
+    p.locator(".wk-bar button[data-a=wk-timer]").click(); p.wait_for_timeout(150)
     ok(p.locator("#timer").count() == 1, "manual rest button starts the timer")
     p.evaluate("() => window.Repsmith.stopTimer()")
     # 2/4/5: simple preset
@@ -81,24 +82,24 @@ try:
     tap(card.locator("button.fv[data-k=weight]").nth(3)); p.wait_for_timeout(100)
     ok(p.locator("#con").count() == 1 and p.locator("#con .con-pad").count() == 1, "tapping the weight opens the set console with the number pad")
     tap(p.locator(".ex-card").first.locator("button.fv.rpe").nth(4)); p.wait_for_timeout(80)
-    ok(p.locator("#con .ct").count() == 3 and p.locator("#con .con-grid").count() == 1 and p.locator("#con .ct.rp.on").count() == 1, "tapping RPE opens the same console on the RPE tab")
+    ok(p.locator("#con .con-grid").count() == 1 and p.locator("#con .con-ctx").inner_text().strip().endswith("· RPE"), "tapping RPE opens the keypad on the RPE step")
     tap(card.locator("button.fv[data-k=weight]").nth(3)); p.wait_for_timeout(80)
     for k in "102.5": p.locator(f'#con button[data-a=con-key][data-v="{k}"]').click()
-    ok(p.locator("#con .ct.on .mid b").inner_text() == "102,5", "typed value shows in the console")
-    p.locator("#con button[data-a=con-pad][data-k=rpe]").click(); p.wait_for_timeout(80)
-    ok(p.locator("#con .con-grid button").count() == 9 and p.locator("#con .ct").count() == 3, "RPE is a tab of the same console (kg, reps, RPE stay on screen)")
+    ok(card.locator(".set .fv.on").inner_text().strip() == "102,5", "typed value shows in the row")
+    con_field(p, "rpe")
+    ok(p.locator("#con .con-grid button").count() == 9 and card.locator(".set .fv.rpe.on").count() == 1, "RPE step of the same keypad, the row stays on screen")
     p.locator("#con button[data-a=con-rpe][data-v='8']").click()
-    p.locator("#con button[data-a=con-pad][data-k=reps]").click(); p.wait_for_timeout(80)
+    con_field(p, "reps")
     ok(p.locator("#con .con-pad").count() == 1, "and back to the number pad from the reps tab")
     w = card.locator("button.fv[data-k=weight]").nth(3)
     ok(w.evaluate("e => e.scrollWidth <= e.clientWidth") and w.inner_text() == "102,5", "102,5 fits in the weight cell at 360 px")
-    p.locator("#con button[data-a=con-log]").click(); p.wait_for_timeout(200)
+    con_log(p); p.wait_for_timeout(200)
     ok(p.locator("#con").count() == 1 and p.evaluate("() => window.Repsmith.S.con && window.Repsmith.S.active.items[0].sets.findIndex(x => x.id === window.Repsmith.S.con.s)") == 4, "after logging the console moves to the next set")
     p.locator("#con button[data-a=con-close]").click(); p.wait_for_timeout(100)
     s3 = p.evaluate("() => window.Repsmith.S.active.items[0].sets[3]")
     ok(s3["done"] and s3["weight"] == "102.5" and s3["reps"] == "1" and s3["rpe"] == "8", f"set saved ({s3['weight']} x {s3['reps']} @{s3['rpe']})")
     card.locator("button[data-a=set-done]").nth(3).click(); p.wait_for_timeout(100)
-    tap(card.locator("button.fv[data-k=weight]").nth(3)); p.locator("#con button[data-a=con-step][data-k=weight][data-v='-2.5']").click(); p.locator("#con button[data-a=con-log]").click(); p.wait_for_timeout(200)
+    tap(card.locator("button.fv[data-k=weight]").nth(3)); p.locator("#con button[data-a=con-step][data-k=weight][data-v='-2.5']").click(); con_log(p); p.wait_for_timeout(200)
     ok(p.evaluate("() => window.Repsmith.S.active.items[0].sets[3].weight") == "100", "edited set saved (102,5 - 2,5 with the stepper)")
     # 6/7: persistence
     p.reload(); p.wait_for_timeout(1200)

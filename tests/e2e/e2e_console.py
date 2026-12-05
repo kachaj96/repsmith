@@ -2,6 +2,7 @@
 import os as _os, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 import _nosplash  # noqa: F401
+from _nosplash import con_log, con_field
 _APP = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", ".."))
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8785", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 P = F = 0; errs = []
@@ -24,9 +25,9 @@ try:
     tags = p.locator(".ex-card").first.locator(".kind-btn .kl").all_inner_texts()
     ok(tags == ["1L", "1P", "2L", "2P"], f"unilateral rows tagged per side ({tags})")
     tap(p.locator(".ex-card").nth(1).locator("button.fv[data-k=time]").first); p.wait_for_timeout(100)
-    ok(p.locator("#con .ct:not(.rp)").count() == 1 and "s" in p.locator("#con .ct small").first.inner_text(), "time exercise: one value in the console (seconds)")
+    ok(p.locator("#con .con-ctx").inner_text().strip() == "Seria 1 · czas (s)" and "Dalej: RPE" in p.locator("#con button[data-a=con-next]").inner_text(), "time exercise: one value in the keypad (seconds), then RPE")
     for k in "45": p.locator(f'#con button[data-a=con-key][data-v="{k}"]').click()
-    p.locator("#con button[data-a=con-log]").click(); p.wait_for_timeout(150)
+    con_log(p); p.wait_for_timeout(150)
     ok(p.evaluate("() => window.Repsmith.S.active.items[1].sets[0].time") == "45", "time saved: 45 s")
     tap(p.locator(".ex-card").nth(2).locator("button.fv[data-k=weight]").first); p.wait_for_timeout(100)
     for _ in range(2): p.locator("#con button[data-a=con-step][data-k=weight][data-v='-2.5']").click()
@@ -35,15 +36,15 @@ try:
     # superset: logging set 1 of the first exercise moves the console to set 1 of its partner
     p.evaluate("() => window.Repsmith.stopTimer()")
     tap(p.locator(".ex-card").nth(3).locator("button.fv[data-k=reps]").first); p.wait_for_timeout(100)
-    p.locator("#con button[data-a=con-log]").click(); p.wait_for_timeout(150)
+    con_log(p); p.wait_for_timeout(150)
     ok(p.evaluate("() => window.Repsmith.S.con && window.Repsmith.S.con.s") == "g20", "superset: the console moves to the partner exercise, same round")
     ok(p.evaluate("() => !window.Repsmith.S.timer"), "superset: no rest between partners")
-    p.locator("#con button[data-a=con-log]").click(); p.wait_for_timeout(150)
+    con_log(p); p.wait_for_timeout(150)
     ok(p.evaluate("() => !!window.Repsmith.S.timer"), "superset: rest starts after the round")
     ok(p.evaluate("() => window.Repsmith.S.con && window.Repsmith.S.con.s") == "g11", "superset: back to the first exercise for round 2")
     # fixed effort shows feel chips instead of RPE numbers
     p.evaluate("() => { const S = window.Repsmith.S; S.active.effort = 'fixed'; window.Repsmith.render(); }"); p.wait_for_timeout(100)
-    p.locator("#con button[data-a=con-pad][data-k=rpe]").click(); p.wait_for_timeout(80)
+    con_field(p, "rpe")
     ok(p.locator("#con .con-grid.three button").count() == 3, "fixed effort: easy / as planned / hard on the RPE tab")
     p.locator("#con button[data-a=con-feel][data-v=hard]").click(); p.wait_for_timeout(100)
     ok(p.evaluate("() => window.Repsmith.S.active.items[3].sets[1].rpe") == "9.5", "hard = target RPE + 1.5")

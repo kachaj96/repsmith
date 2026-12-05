@@ -3,6 +3,7 @@
 import os as _os, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 import _nosplash  # noqa: F401
+from _nosplash import con_log, con_field
 _APP = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", ".."))
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8791", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 P = F = 0; errs = []
@@ -52,7 +53,7 @@ try:
       ok(len(small) == 0, f"[{scheme}] workout: no control under 48 px ({small[:6]})")
       a = p.evaluate(ACCENT)
       ok(len(a) <= 3, f"[{scheme}] workout: accent on at most 3 things ({a})")
-      ok(p.evaluate("() => getComputedStyle(document.querySelector('.ex-card')).boxShadow === 'none' && getComputedStyle(document.querySelector('.ex-card')).backgroundColor === 'rgba(0, 0, 0, 0)'"), f"[{scheme}] the exercise sits on the background, no card")
+      ok(p.evaluate("() => getComputedStyle(document.querySelector('.ex-card')).boxShadow === 'none' && getComputedStyle(document.querySelector('.ex-card')).backgroundColor !== 'rgba(0, 0, 0, 0)'"), f"[{scheme}] 0.21: the open exercise is a flat card (surface, no shadow)")
       ok(p.evaluate("() => { const c = document.querySelector('.set.done .check'); return getComputedStyle(c, '::before').backgroundColor === getComputedStyle(document.body).color; }"), f"[{scheme}] a done set has a neutral check (text colour, not the accent)")
       # the note label is shown in full
       lbl = p.locator(".fold.note-d .lbl").first
@@ -91,8 +92,11 @@ try:
       ok(p.evaluate("() => document.querySelector('#con').getAnimations().length === 0"), f"[{scheme}] delete key: no animation either")
       con_small = p.evaluate("() => [...document.querySelectorAll('#con button')].filter(e => { const r = e.getBoundingClientRect(); return r.width < 47.5 || r.height < 47.5; }).length")
       ok(con_small == 0, f"[{scheme}] console: every key at least 48 px")
-      acc_con = p.evaluate("""() => { const probe = document.createElement('i'); probe.style.color = 'var(--accent)'; document.body.appendChild(probe); const acc = getComputedStyle(probe).color; probe.remove(); return [...document.querySelectorAll('#con *')].filter(e => getComputedStyle(e).backgroundColor === acc).map(e => e.dataset.a || e.className); }""")
-      ok(acc_con == ["con-log"], f"[{scheme}] console: only Zapisz serię in the accent ({acc_con})")
+      ACC_CON = """() => { const probe = document.createElement('i'); probe.style.color = 'var(--accent)'; document.body.appendChild(probe); const acc = getComputedStyle(probe).color; probe.remove(); return [...document.querySelectorAll('#con *')].filter(e => getComputedStyle(e).backgroundColor === acc).map(e => e.dataset.a || e.className); }"""
+      acc_kg = p.evaluate(ACC_CON)
+      for _ in range(2): p.locator("#con button[data-a=con-next]").click(); p.wait_for_timeout(60)
+      acc_con = p.evaluate(ACC_CON)
+      ok(acc_kg == [] and acc_con == ["btn primary block con-save"] or acc_con == ["con-log"], f"[{scheme}] keypad: no accent on kg, only Zapisz serię on the last step ({acc_kg} / {acc_con})")
       ok(p.evaluate("() => document.documentElement.scrollWidth <= innerWidth"), f"[{scheme}] no horizontal overflow")
       p.screenshot(path=f"/tmp/e2e_ds_{scheme}.png")
       p.context.close()

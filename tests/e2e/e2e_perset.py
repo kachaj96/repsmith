@@ -4,6 +4,7 @@ simple mode, a plan file import, and the layout of the new rows at 360 and 412 p
 import os as _os, subprocess, sys, time, json
 from playwright.sync_api import sync_playwright
 import _nosplash  # noqa: F401
+from _nosplash import con_log, con_field
 _APP = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", ".."))
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8797", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 SHOTS = _os.environ.get("SHOTS")
@@ -121,7 +122,7 @@ try:
     ok("więcej kg w 2 z 3" in p.locator("#sheet").inner_text(), "the reason is under (i)")
     p.locator("#sheet button[data-a=sheet-close]").first.click(); p.wait_for_timeout(200)
     p.locator(f"button.fv[data-k=weight][data-i='{sug['id']}']").first.click(); p.wait_for_timeout(200)
-    p.locator("button[data-a=con-log]").click(); p.wait_for_timeout(300)
+    con_log(p); p.wait_for_timeout(300)
     s0 = p.evaluate("() => { const s = window.Repsmith.S.active.items.find(i => i.exId === 'cable-curl').sets[0]; return [s.weight, s.reps, s.done] }")
     ok(s0 == ["42.5", "6", True], "Zapisz serię without typing logs the suggestion of that set", str(s0))
     if SHOTS: p.screenshot(path=_os.path.join(SHOTS, "perset_workout_360_light.png"))

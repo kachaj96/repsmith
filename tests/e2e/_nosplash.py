@@ -14,3 +14,14 @@ _browser_new_page = Browser.new_page
 def _browser_new_page(self, **k):
     return self.new_context(**k).new_page()
 Browser.new_page = _browser_new_page
+
+
+# 0.21: the keypad walks kg -> reps -> RPE and "Zapisz serię" sits on the RPE step
+def con_log(p):
+    for _ in range(4):
+        if p.locator("#con button[data-a=con-log]").count(): break
+        p.locator("#con button[data-a=con-next]").click(); p.wait_for_timeout(60)
+    p.locator("#con button[data-a=con-log]").click()
+
+def con_field(p, k):
+    p.evaluate("k => { const c = window.Repsmith.S.con; document.querySelector(`.set[data-set=\"${c.s}\"] button.fv[data-k=${k}]`).click(); }", k); p.wait_for_timeout(80)

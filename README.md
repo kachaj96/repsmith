@@ -1,4 +1,4 @@
-# Repsmith v0.21.0
+# Repsmith v0.21.1
 
 Autor: Adrian Drożdżyński
 
@@ -52,6 +52,20 @@ Od v0.11.1 obie aplikacje wdrażają Smith Design System v1 (`smith-design-syste
 
 
 Od v0.11.0 Repsmith jest w jednej rodzinie z Runsmith: ten sam kafel ikony i grubość linii, karty, sprężyste animacje i jasny lub ciemny motyw zgodnie z telefonem. Od v0.19.0 ma własny system: Barlow (pliki w `fonts/`, bez sieci), akcent oliwkowy.
+
+## Zmiany w v0.21.1
+
+Poprawki z komentarzy do mockupu, których nie było w 0.21.0.
+
+- Seria: bez słowa „Teraz”, bieżąca seria ma tylko ramkę. Pierwsza kolumna to „# · Poprz.”, a pod numerem każdej serii stoi jej wynik z poprzedniego treningu (np. 60×8 @10).
+- RPE jest puste, dopóki go nie wpiszesz. Zakres RPE jest w linii celu.
+- Klawiatura liczbowa jak w telefonie: 1-2-3 u góry, kasowanie, −2,5 i +2,5 kg (dla powtórzeń ±1), przecinek. „Dalej” przechodzi kg → powt. → RPE, a na kroku RPE jest „Zapisz serię”. Wpisywana liczba pojawia się w wierszu serii, z ramką i kursorem. Nagłówek mówi, którą serię i pole edytujesz.
+- Ćwiczenie, które robisz, jest na karcie. Następne ćwiczenia są w karcie „Dalej” z postępem „0 z 2”.
+- Na górze treningu przycisk przerwy pokazuje czas (odliczanie albo przerwę bieżącego ćwiczenia) i to on uruchamia przerwę. Osobny przycisk „▶ 2:00” pod seriami zniknął. „Zakończ” bez tła, licznik „1 z 11 serii”.
+- (i) pokazuje wskazówkę i powód ciężaru. Mięśnie, sprzęt i metoda są w menu ⋯ ćwiczenia.
+- Menu ⋯ w planie ma jedno „Przesuń”, które otwiera „W górę” i „W dół”.
+- Tryb skupienia (następne ćwiczenia zwinięte) jest włączony także u osób, które miały go wyłączonego w starszej wersji. To jednorazowe: jeśli wyłączysz go ponownie w Ustawieniach, zostanie wyłączony.
+- Dziś: „ok. 42 min” zamiast „~42 min”.
 
 ## Zmiany w v0.21.0
 

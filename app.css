@@ -1269,3 +1269,38 @@ button.ct.tab .mid { display: flex; flex-direction: column; align-items: center;
 .linkish.add-l svg { width: 20px; height: 20px; }
 button.linkish { color: var(--text); }
 .sets .set.cur:not(.done)::before { display: none; }
+
+/* 0.21 (mockup after comments): the open exercise is a card, the rest sits in an "Up next" card; previous result under each set number; phone keypad */
+.screen.workout .ex-card:not(.col) { background: var(--surface); border-radius: var(--r-out, 24px); padding: 12px 8px 8px 16px; border-top: 0; box-shadow: none; margin-top: 12px; }
+.screen.workout .ex-card.grp:not(.col) { border-left: 3px solid var(--muted); }
+.next-card { background: var(--surface); border-radius: var(--r-out, 24px); padding: 4px 16px; margin-top: 12px; }
+.next-card .eyebrow { font-size: var(--t-cap, 11px); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 10px 0 2px; }
+.next-card .ex-mini:first-of-type { border-top: 0; }
+.next-card .ex-mini .meta { font-size: var(--t-meta, 13px); }
+.sets .set .kind-btn .pv { display: block; font-size: 12px; font-weight: 400; line-height: 1.2; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.sets .set .kind-btn .kl::after { content: none; }
+.sets .set-head span:first-child { white-space: nowrap; }
+.sets .set .fv.on { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 2px var(--text); }
+.sets .set .fv .caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -.15em; background: var(--text); animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sets .set .fv .caret { animation: none; } }
+.con-ctx { font-size: var(--t-body, 15px); }
+.con-ctx .grow { color: var(--text); }
+.con-pad { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 56px; gap: 8px; }
+.con-pad button { min-height: 56px; font-size: 24px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.con-pad button.fn { background: var(--line); }
+.con-pad button.st { font-size: 17px; }
+.con-pad button svg { width: 24px; height: 24px; }
+.con-pad button[disabled] { opacity: .4; }
+.con-pad button.next { grid-column: span 2; background: var(--text); color: var(--bg); font-size: 17px; }
+.con-pad button.next svg { width: 18px; height: 18px; }
+.con-save { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.con-save svg { width: 20px; height: 20px; }
+.screen.workout.con-on { padding-bottom: calc(340px + var(--sab)); }
+.wk-bar .tool { background: var(--field); color: var(--text); border-radius: var(--r-in, 8px); flex-direction: row; gap: 6px; padding: 0 12px; min-height: 44px; }
+.wk-bar .tool b { font-variant-numeric: tabular-nums; }
+.wk-bar .fin { background: none; }
+.wk-bar .tool span, .wk-bar .tool b, .wk-bar .tool.on span, .wk-bar .tool.on b { color: var(--text); font-family: var(--body); font-size: 15px; font-weight: 700; line-height: 1; }
+.sets .set.edit .kind-btn { background: none; }
+.sets .set.edit { box-shadow: inset 0 0 0 2px var(--text); border-radius: var(--r-in); }
+.wk-bar .tool { min-height: 48px; }

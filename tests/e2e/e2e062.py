@@ -4,6 +4,7 @@ _OUT = _os.path.join(_tf.gettempdir(), "repsmith-shots"); _os.makedirs(_OUT, exi
 import subprocess, sys, time, os, json
 from playwright.sync_api import sync_playwright
 import _nosplash  # noqa: F401  (the start animation is tested in e2e_splash.py)
+from _nosplash import con_log, con_field
 SH = _OUT; os.makedirs(SH, exist_ok=True)
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8769", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 errs = []; P = 0; F = 0
@@ -149,7 +150,7 @@ try:
     c1 = p.locator(".ex-card").nth(1)
     wi = p.evaluate("() => window.Repsmith.S.active.items[1].sets.findIndex(x => x.kind !== 'warmup')")
     rp = c1.locator(".set").nth(wi).locator("button.fv.rpe").inner_text()
-    ok(rp == "7,5-8,5", f"RPE range placeholder: {rp!r}")
+    ok(rp == "–", f"0.21: RPE stays empty until entered (the range is in the goal line): {rp!r}")
     p.screenshot(path=f"{SH}/04-workout.png", full_page=True); noov(p, "workout")
     # log AMRAP set by placeholder, check stored reps numeric
     w0.locator("button.check").click(); p.wait_for_timeout(150)

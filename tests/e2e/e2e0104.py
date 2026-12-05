@@ -2,6 +2,7 @@
 import os as _os, tempfile as _tf, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 import _nosplash  # noqa: F401  (the start animation is tested in e2e_splash.py)
+from _nosplash import con_log, con_field
 _APP = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", ".."))
 _OUT = _os.path.join(_tf.gettempdir(), "repsmith-shots"); _os.makedirs(_OUT, exist_ok=True)
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8790", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
@@ -29,10 +30,10 @@ try:
     cards = p.locator(".ex-card")
     ok(cards.count() == 5, f"5 cards: {cards.count()}")
     c1 = cards.nth(1)
-    c1.locator("button[data-a=ex-info]").click(); p.wait_for_timeout(200)
-    eb = p.locator("#sheet .muted").first.inner_text().lower()
-    ok("hantle" in eb, "0.21: equipment under (i) on the card: " + eb)
-    ok(eb.count("·") >= 1, "muscles and equipment in one line under (i): " + eb)
+    c1.locator("button[data-a=item-menu]").click(); p.wait_for_timeout(200)
+    eb = p.locator("#sheet .menu-sub").first.inner_text().lower()
+    ok("hantle" in eb, "0.21: equipment under ⋯ on the card: " + eb)
+    ok(eb.count("·") >= 1, "muscles and equipment in one line under ⋯: " + eb)
     p.locator("#sheet button[data-a=sheet-close]").first.click(); p.wait_for_timeout(200)
     p.screenshot(path=f"{_OUT}/01-card.png")
     # history sheet
