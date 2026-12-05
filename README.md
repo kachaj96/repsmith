@@ -1,4 +1,4 @@
-# Repsmith v0.20.0
+# Repsmith v0.21.0
 
 Autor: Adrian Drożdżyński
 
@@ -52,6 +52,18 @@ Od v0.11.1 obie aplikacje wdrażają Smith Design System v1 (`smith-design-syste
 
 
 Od v0.11.0 Repsmith jest w jednej rodzinie z Runsmith: ten sam kafel ikony i grubość linii, karty, sprężyste animacje i jasny lub ciemny motyw zgodnie z telefonem. Od v0.19.0 ma własny system: Barlow (pliki w `fonts/`, bez sieci), akcent oliwkowy.
+
+## Zmiany w v0.21.0
+
+Minimalizm według researchu i zatwierdzonego mockupu: jeden akcent na ekran (tylko główna akcja), główna akcja w zasięgu kciuka, każda informacja raz, szczegóły po dotknięciu.
+
+- Dziś: „Zacznij trening” jest przyklejone na dole, nad paskiem zakładek. Lista ćwiczeń pokazuje nazwę i liczbę serii; dotknięcie otwiera podgląd planu. Postęp tygodnia słowem i kropkami. Wybór dnia, pominięcie, podgląd planu i pusty trening są pod „Inny dzień”.
+- Karta „Zanim zaczniesz” zniknęła z ekranu Dziś. Ta sama informacja otwiera się raz przy pierwszym uruchomieniu.
+- Trening: jedna linia nad seriami („Dziś 60 kg × 9 · cel 5-9 @10, potem 10-12”) zamiast podpowiedzi, celu i kolumny „Poprz.” osobno. Mięśnie, sprzęt, metoda, powód ciężaru i wskazówka są pod ikoną (i), menu ćwiczenia pod ⋯ w nagłówku. Bieżąca seria ma ramkę i słowo „Teraz”, bez koloru akcentu. + i − seria to ikony. „Zapisz serię N · kg × powt.” jest przyklejone na dole; puste pola biorą podpowiedź, jak w konsoli.
+- Tryb skupienia jest domyślnie włączony: pozostałe ćwiczenia są zwinięte do jednej linii. Wyłączysz go w Ustawieniach.
+- Zakończ, minutnik przerwy i linki są neutralne. Akcent zostaje na Zacznij trening, Zapisz serię i głównych przyciskach w arkuszach.
+- Plan: nazwa planu i dni jako tekst, zmiana nazwy pod ołówkiem (plan) i w menu dnia. Dni zwijane, otwarty pierwszy. Pod ćwiczeniem „2 serie · 2 min” albo zakresy serii. Menu ⋯ ćwiczenia rozwija się przy wierszu, z ikoną i słowem przy każdej akcji, „Usuń” oddzielone na dole. „Gotowe” zniknęło, wraca strzałka. Tryb prosty/zaawansowany jest w menu planu.
+- Poprawka: przy top secie podpowiedź powtórzeń w polu i na przycisku „Zapisz serię” jest teraz ta sama co w linii celu (wcześniej pole pokazywało powtórzenia z poprzedniego treningu). Menu ⋯ nie zamyka się już od drobnego przewinięcia tuż po dotknięciu.
 
 ## Zmiany w v0.20.0
 

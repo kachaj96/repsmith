@@ -5,7 +5,7 @@ from playwright.sync_api import Browser, BrowserContext
 _new_page = BrowserContext.new_page
 def _ctx_new_page(self, *a, **k):
     if not getattr(self, "_nosplash", False):
-        self.add_init_script("try { sessionStorage.setItem('smith.splash', 'played'); } catch (e) {}")
+        self.add_init_script("try { sessionStorage.setItem('smith.splash', 'played'); sessionStorage.setItem('repsmith.nointro', '1'); } catch (e) {}")
         self._nosplash = True
     return _new_page(self, *a, **k)
 BrowserContext.new_page = _ctx_new_page

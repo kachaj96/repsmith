@@ -24,7 +24,7 @@ try:
     p = ctx.new_page(); p.on("pageerror", lambda e: errs.append(str(e)))
     reqs = []; p.on("request", lambda r: reqs.append(r.url))
     p.add_init_script("(" + INIT + ")()")
-    p.goto("http://localhost:8783/index.html"); p.wait_for_selector("text=Dziś trening"); click(p, "button[data-a=intro-ok]")
+    p.goto("http://localhost:8783/index.html"); p.wait_for_selector("text=Dziś trening"); p.evaluate("() => { const b = document.querySelector('[data-a=intro-ok]'); if (b) b.click(); }")
     p.wait_for_timeout(500)
     ext = [u for u in reqs if not u.startswith("http://localhost") and not u.startswith("data:")]
     ok(not ext, f"no request leaves localhost: {ext[:3]}")

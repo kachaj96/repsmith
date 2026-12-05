@@ -15,7 +15,7 @@ try:
   with sync_playwright() as pw:
     b = pw.chromium.launch(); ctx = b.new_context(viewport={"width": 360, "height": 780}, locale="pl-PL", has_touch=True)
     p = ctx.new_page(); p.on("pageerror", lambda e: errs.append(str(e)))
-    p.goto("http://localhost:8782/index.html"); p.wait_for_selector("text=Dziś trening"); click(p, "button[data-a=intro-ok]")
+    p.goto("http://localhost:8782/index.html"); p.wait_for_selector("text=Dziś trening"); p.evaluate("() => { const b = document.querySelector('[data-a=intro-ok]'); if (b) b.click(); }")
     # wrong file first
     click(p, "button[data-a=settings]")
     bad = _os.path.join(_tf.gettempdir(), "bad.csv"); open(bad, "w").write("foo,bar\n1,2\n")

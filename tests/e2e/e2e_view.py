@@ -24,7 +24,7 @@ try:
     b = pw.chromium.launch()
     ctx = b.new_context(viewport={"width": 360, "height": 760}, locale="pl-PL", color_scheme="dark", has_touch=True)
     p = ctx.new_page(); p.on("pageerror", lambda e: errs.append(str(e)))
-    p.goto("http://localhost:8783/index.html"); p.wait_for_selector("text=Dziś trening")
+    p.goto("http://localhost:8783/index.html"); p.wait_for_selector("text=Dziś trening"); p.evaluate("() => { window.Repsmith.S.settings.focus = false; }")  # 0.21: focus mode is the default; this test reads every card
     ok(p.evaluate("() => ['autoRest','showSug','showCues','showMedia'].every(k => window.Repsmith.S.settings[k] === undefined)"), "existing users: no stored switches (all on = advanced, nothing changes for them)")
     p.evaluate("() => { window.Repsmith.S.templates = []; window.Repsmith.A['plib-use']({ dataset: { v: 'BENCH-PRIO-W4' } }); }")
     p.wait_for_selector("#wv-kg"); p.fill("#wv-kg", "120"); p.locator("button[data-a=wave-start-save]").click(); p.wait_for_timeout(300)
@@ -33,17 +33,18 @@ try:
     if p.locator('button[data-a=ready-pick][data-v="4"]').count(): p.locator('button[data-a=ready-pick][data-v="4"]').click(); p.wait_for_timeout(300)
     card = p.locator(".ex-card").first
     # 3. previous result: recorded sets only, missing RPE shown as @-
-    prevs = card.locator(".set .prev").all_inner_texts()
+    prevs = [x or "" for x in card.locator(".set .kind-btn").evaluate_all("els => els.map(e => e.getAttribute('aria-label'))")]  # 0.21: the previous result is read out, shown in the console
     tags = card.locator(".kind-btn .kl").all_inner_texts()
     ok(tags == ["1", "2", "3", "4", "5", "6"], f"sets numbered 1..6, no set-type names ({tags})")
-    ok(prevs[3] == "102,5×1 @7,5" and prevs[4] == "92,5×5 @–" and prevs[5] == "–", f"previous: with RPE, without RPE, unconfirmed set not used ({prevs[3:6]})")
+    ok("102,5×1, RPE 7,5" in prevs[3] and "92,5×5, bez RPE" in prevs[4] and "Brak poprzedniego wyniku" in prevs[5], f"previous: with RPE, without RPE, unconfirmed set not used ({prevs[3:6]})")
     ok("bez RPE" in (card.locator(".set .kind-btn").nth(4).get_attribute("aria-label") or ""), "missing RPE is read out as 'bez RPE'")
-    ok(p.locator(".ex-card").nth(1).locator(".set .prev").first.inner_text() == "–", "no history: dash, nothing invented")
+    ok("Brak poprzedniego wyniku" in (p.locator(".ex-card").nth(1).locator(".set .kind-btn").first.get_attribute("aria-label") or ""), "no history: said so, nothing invented")
     # advanced (default)
-    ok(card.locator(".sug").count() == 1 and card.locator(".ex-thumb img").count() == 1 and card.locator(".cues-d").count() == 1, "advanced: suggestion, thumbnail and folded tips")
+    ok("Dziś" in card.locator(".goal").inner_text() and card.locator(".ex-thumb img").count() == 1 and card.locator("button[data-a=ex-info]").count() == 1, "advanced: suggestion in the goal line, thumbnail, tips under (i)")
     ph = card.locator("button.fv[data-k=weight]").nth(3).get_attribute("data-ph")
     ok(ph == "105", f"advanced: weight field shows the suggested 105 ({ph})")
-    ok(card.locator(".cues-d").get_attribute("open") is None and card.locator(".note-d").get_attribute("open") is None, "tips and note are folded to one line")
+    card.locator("button[data-a=ex-info]").click(); p.wait_for_timeout(150); _tip = "Wskazówka" in p.locator("#sheet").inner_text(); p.locator("#sheet button[data-a=sheet-close]").first.click(); p.wait_for_timeout(150)
+    ok(_tip and card.locator(".cues-d").count() == 0 and card.locator(".note-d").get_attribute("open") is None, "0.21: the tip is under (i), the note is folded to one line")
     ok(card.locator(".set.cur").count() == 1 and card.locator(".set").first.get_attribute("class").find("cur") >= 0, "the first open set is marked as current")
     # 1. auto rest on
     card.locator("button[data-a=set-done]").first.click(); p.wait_for_timeout(200)
@@ -67,11 +68,12 @@ try:
     p.locator("#sheet button[data-a=view-mode][data-v=simple]").click(); p.wait_for_timeout(150)
     ok(p.evaluate("() => ['autoRest','showSug','showCues','showMedia'].every(k => window.Repsmith.S.settings[k] === false)"), "simple preset turns the 4 switches off")
     p.locator("#sheet button[data-a=sheet-close]").first.click(); p.wait_for_timeout(150)
-    ok(card.locator(".sug").count() == 0 and p.locator(".ex-card .sug").count() == 0, "suggestions off: no suggestion line anywhere")
+    ok(all("Dziś" not in x for x in p.locator(".ex-card .goal").all_inner_texts()), "suggestions off: no load suggestion anywhere")
     ph = card.locator("button.fv[data-k=weight]").nth(3).get_attribute("data-ph")
     ok(ph == "102,5", f"suggestions off: weight field shows the previous result ({ph})")
     ok(p.locator(".ex-thumb").count() == 0 and card.locator("h3.ex-name").count() == 1, "media off: no thumbnails, no empty tile, plain name")
-    ok(card.locator(".cues-d").count() == 0 and card.locator(".note-d").count() == 1, "tips off, note still there")
+    card.locator("button[data-a=ex-info]").click(); p.wait_for_timeout(150); _tip = "Wskazówka" in p.locator("#sheet").inner_text(); p.locator("#sheet button[data-a=sheet-close]").first.click(); p.wait_for_timeout(150)
+    ok(not _tip and card.locator(".note-d").count() == 1, "tips off (also under (i)), note still there")
     card.locator(".note-d summary").click(); p.wait_for_timeout(100)
     ok(card.locator(".note-full").is_visible() and card.locator(".note-d button[data-a=note]").count() == 1, "note opens and can be edited")
     ok(p.evaluate("() => window.Repsmith.S.templates[0].days[0].items[0].cue != null && (window.Repsmith.S.active.items[0].cues || []).length > 0"), "tips are hidden, not deleted")
@@ -100,7 +102,7 @@ try:
     ok(p.evaluate("() => window.Repsmith.S.active.items[0].sets[3].weight") == "100", "edited set saved (102,5 - 2,5 with the stepper)")
     # 6/7: persistence
     p.reload(); p.wait_for_timeout(1200)
-    ok(p.evaluate("() => ['autoRest','showSug','showCues','showMedia'].every(k => window.Repsmith.S.settings[k] === false)") and p.locator(".ex-card .sug").count() == 0, "preferences survive a reload")
+    ok(p.evaluate("() => ['autoRest','showSug','showCues','showMedia'].every(k => window.Repsmith.S.settings[k] === false)") and all("Dziś" not in x for x in p.locator(".ex-card .goal").all_inner_texts()), "preferences survive a reload")
     ok(p.evaluate("() => window.Repsmith.S.active.items[0].sets[3].weight") == "100", "set values survive a reload")
     # settings sheet has the same block
     p.evaluate("() => window.Repsmith.A.settings()"); p.wait_for_timeout(150)

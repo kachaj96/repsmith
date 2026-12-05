@@ -15,7 +15,7 @@ try:
   with sync_playwright() as pw:
     b = pw.chromium.launch(); p = b.new_context(viewport={"width": 360, "height": 760}, locale="pl-PL", has_touch=True).new_page()
     p.on("pageerror", lambda e: errs.append(str(e)))
-    p.goto("http://localhost:8785/index.html"); p.wait_for_selector("text=Dziś trening")
+    p.goto("http://localhost:8785/index.html"); p.wait_for_selector("text=Dziś trening"); p.evaluate("() => { window.Repsmith.S.settings.focus = false; }")  # 0.21: focus mode is the default; this test reads every card
     p.evaluate("""() => { const R = window.Repsmith, S = R.S; const mk = (id, ex, sets, extra = {}) => ({ id, exId: ex, scheme: 'straight', rest: 60, backoffPct: 90, sets: Array.from({ length: sets }, (_, k) => ({ id: id + k, kind: 'work', side: null, weight: '', reps: '', rpe: '', time: '', dist: '', done: false, target: { reps: '8', rpe: 8, rpeMax: 9 } })), ...extra });
       const uni = mk('u', 'one-arm-dumbbell-row', 0); uni.sets = ['L', 'R', 'L', 'R'].map((sd, k) => ({ id: 'u' + k, kind: 'work', side: sd, weight: '', reps: '', rpe: '', time: '', dist: '', done: false, target: { reps: '10' } }));
       S.active = { id: 'w', name: 'Test', templateId: null, startedAt: Date.now(), items: [uni, mk('t', 'plank', 2), mk('b', 'pull-up', 2), mk('g1', 'lat-pulldown', 2, { group: 'g' }), mk('g2', 'pec-deck', 2, { group: 'g' })], effort: 'rir', notes: [] };

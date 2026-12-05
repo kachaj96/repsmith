@@ -31,7 +31,7 @@ try:
         click(p, "button[data-a=sheet-close]")
         # skip
         n0 = p.evaluate("() => window.Repsmith.S.sessions.length")
-        click(p, "button[data-a=skip-day]"); ok(p.locator(".sheet").count() == 1 and p.locator(".sheet button[data-a=sheet-close]").count() == 1, "skip asks first (Cancel, no X)")
+        click(p, "button[data-a=other-day]"); click(p, "button[data-a=menu-pick][data-v=skip]"); ok(p.locator(".sheet").count() == 1 and p.locator(".sheet button[data-a=sheet-close]").count() == 1, "skip asks first (Cancel, no X)")
         ok(p.locator(".sheet .sheet-head button").count() == 0, "confirm sheet has no close X, as in Runsmith")
         click(p, "button[data-a=confirm-yes]")
         second = p.locator(".hero h1").inner_text()

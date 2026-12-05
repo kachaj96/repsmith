@@ -22,7 +22,7 @@ PLAN = """() => { const R = window.Repsmith, S = R.S;
 item = lambda p, i: p.evaluate("(i) => JSON.parse(JSON.stringify(window.Repsmith.S.templates[0].days[0].items.find(x => x.id === i) || null))", i)
 def menu(p, i):
     p.locator(f"button[data-a=plan-item-menu][data-i={i}]").click(); p.wait_for_timeout(200)
-    return [b.inner_text().strip() for b in p.locator("#sheet button[data-a=menu-pick]").all()]
+    return [b.inner_text().strip() for b in p.locator("#pop button[data-a=pop-pick]").all()]
 def open_plan(p):
     p.evaluate("() => window.Repsmith.A['open-plan']({ dataset: { v: 'tp1' } })"); p.wait_for_timeout(250)
 
@@ -31,18 +31,18 @@ try:
     b = pw.chromium.launch()
     p = b.new_context(viewport={"width": 360, "height": 800}, locale="pl-PL", has_touch=True).new_page()
     p.on("pageerror", lambda e: errs.append(str(e)))
-    p.goto("http://localhost:8797/index.html"); p.wait_for_selector("text=Dziś trening")
+    p.goto("http://localhost:8797/index.html"); p.wait_for_selector("text=Dziś trening"); p.evaluate("() => { window.Repsmith.S.settings.focus = false; }")  # 0.21: focus mode is the default; this test reads every card
     p.evaluate(PLAN); open_plan(p)
 
     # --- 1. the plan exercise menu has settings and swap first
     labels = menu(p, "i1")
-    ok(labels[:2] == ["Ustawienia ćwiczenia", "Zamień ćwiczenie…"] and "Usuń" in labels, "menu: settings and swap first, move/link/remove kept", str(labels))
-    p.locator("#sheet button[data-a=menu-pick][data-v=set]").click(); p.wait_for_timeout(250)
+    ok(labels[:2] == ["Ustawienia ćwiczenia", "Zamień ćwiczenie"] and "Usuń" in labels, "menu: settings and swap first, move/link/remove kept", str(labels))
+    p.locator("#pop button[data-a=pop-pick][data-v=set]").click(); p.wait_for_timeout(250)
     ok(p.locator("#sheet #it-rest").count() == 1 and "Wyciskanie na maszynie" in p.locator("#sheet").inner_text(), "Ustawienia opens the exercise settings sheet")
     p.locator("#sheet button[data-a=sheet-close]").first.click(); p.wait_for_timeout(200)
 
     # --- 2. swap from suggestions keeps the settings, drops the plan note, undo restores
-    menu(p, "i1"); p.locator("#sheet button[data-a=menu-pick][data-v=swap]").click(); p.wait_for_timeout(250)
+    menu(p, "i1"); p.locator("#pop button[data-a=pop-pick][data-v=swap]").click(); p.wait_for_timeout(250)
     txt = p.locator("#sheet").inner_text()
     ok("Zamień ćwiczenie" in txt and "Zmienia tylko plan" in txt and p.locator("#sheet button[data-a=do-sub]").count() >= 1, "swap sheet: suggestions and what the swap keeps")
     new_id = p.locator("#sheet button[data-a=do-sub]").first.get_attribute("data-v")
@@ -54,7 +54,7 @@ try:
     p.locator("#toast button[data-a=toast-undo]").click(); p.wait_for_timeout(250)
     it = item(p, "i1"); ok(it["exId"] == "machine-chest-press" and it["cue"] == ["Notatka klatka", "Chest note"], "undo puts the old exercise and its note back")
     # swap from the full list
-    menu(p, "i1"); p.locator("#sheet button[data-a=menu-pick][data-v=swap]").click(); p.wait_for_timeout(200)
+    menu(p, "i1"); p.locator("#pop button[data-a=pop-pick][data-v=swap]").click(); p.wait_for_timeout(200)
     p.locator("#sheet button[data-a=sub-pick]").click(); p.wait_for_timeout(250)
     ok(p.locator("#sheet button[data-a=pick][data-v=machine-shoulder-press]").count() == 0, "the list opens filtered to the old movement pattern")
     p.locator("#sheet button[data-a=pick-clear]").first.click(); p.wait_for_timeout(200)
@@ -64,7 +64,7 @@ try:
     ok("Wyciskanie nad głowę na maszynie" in p.locator("main").inner_text(), "the plan screen shows the new exercise")
 
     # --- 3. different rep range and RPE per set (double progression)
-    menu(p, "i2"); p.locator("#sheet button[data-a=menu-pick][data-v=set]").click(); p.wait_for_timeout(250)
+    menu(p, "i2"); p.locator("#pop button[data-a=pop-pick][data-v=set]").click(); p.wait_for_timeout(250)
     p.locator("#sheet button[data-a=ps-mode][data-v=diff]").click(); p.wait_for_timeout(200)
     ok(p.locator("#sheet .ps-row").count() == 2 and p.input_value("#ps-lo-0") == "10" and p.input_value("#ps-hi-1") == "12", "Różne: two rows from 2 x 10-12")
     ok(p.locator("#sheet #it-sets").count() == 0, "the sets field gives way to the rows")
@@ -89,9 +89,9 @@ try:
     it = item(p, "i2")
     ok(it["perSet"] == [{"reps": "6-9", "rpe": 10, "rpeMax": 10}, {"reps": "10-12", "rpe": 9, "rpeMax": 9}, {"reps": "15-20", "rpe": 8, "rpeMax": 8}] and it["sets"] == 3 and it["method"] == "H1" and it["scheme"] == "straight",
        "saved: 6-9 @10, 10-12 @9, 15-20 @8, 3 sets, H1", json.dumps(it))
-    ok("6-9 @10 · 10-12 @9 · 15-20 @8" in p.locator("main").inner_text(), "the plan row shows every set")
+    ok("3 serie: 6-9, 10-12, 15-20" in p.locator("main").inner_text(), "the plan row shows every set range")
     # top set + back-off turns into per-set rows
-    menu(p, "i1"); p.locator("#sheet button[data-a=menu-pick][data-v=set]").click(); p.wait_for_timeout(250)
+    menu(p, "i1"); p.locator("#pop button[data-a=pop-pick][data-v=set]").click(); p.wait_for_timeout(250)
     p.locator("#sheet button[data-a=ps-mode][data-v=diff]").click(); p.wait_for_timeout(200)
     ok([p.input_value("#ps-lo-0"), p.input_value("#ps-hi-0"), p.input_value("#ps-lo-1"), p.input_value("#ps-hi-1")] == ["5", "9", "10", "12"], "top set + back-off becomes rows 5-9 and 10-12")
     p.locator("#sheet button[data-a=ps-mode][data-v=same]").click(); p.wait_for_timeout(200)
@@ -104,7 +104,7 @@ try:
     p.locator("button[data-a=start-day]").first.click(); p.wait_for_timeout(500)
     sets = p.evaluate("() => window.Repsmith.S.active.items.find(i => i.exId === 'cable-curl').sets.map(s => [s.kind, s.target.reps, s.target.rpe])")
     ok(sets == [["work", "6-9", 10], ["work", "10-12", 9], ["work", "15-20", 8]], "workout: three sets with their own range and RPE", str(sets))
-    ok("1×6-9 @10 · 1×10-12 @9 · 1×15-20 @8" in p.locator("main").inner_text(), "the exercise card shows the targets per set")
+    ok("cel 6-9 @10, potem 10-12 @9, 15-20 @8" in p.locator("main").inner_text(), "the goal line shows the targets per set")
     p.evaluate("""() => { const a = window.Repsmith.S.active; const W = { 'cable-curl': [[40, 9, 10], [35, 11, 9], [25, 20, 8]] };
       a.items.forEach(it => it.sets.forEach((s, k) => { const v = (W[it.exId] || [])[k] || [50, 7, 10]; s.weight = String(v[0]); s.reps = String(v[1]); s.rpe = String(v[2]); s.done = true; }));
       window.Repsmith.persist('active'); window.Repsmith.render(); }""")
@@ -116,7 +116,10 @@ try:
     ok(sug["loads"] == [42.5, 35, 27.5] and sug["reps"] == [6, 12, 15] and sug["why"] == "psUp", "next workout: 42.5 / 35 / 27.5 kg, targets 6 / 12 / 15", json.dumps(sug))
     ph = [x.strip() for x in p.locator(f"button.fv[data-k=weight][data-i='{sug['id']}']").all_inner_texts()]
     ok(ph[:3] == ["42,5", "35", "27,5"], "each set row shows its own suggested load", str(ph))
-    ok("42,5 / 35 / 27,5 kg" in p.locator("main").inner_text() and "więcej kg w 2 z 3" in p.locator("main").inner_text(), "the suggestion line lists every set and the reason")
+    ok("Dziś 42,5 / 35 / 27,5 kg × 6/12/15" in p.locator("main").inner_text(), "the goal line lists every set")
+    p.locator(f"button[data-a=ex-info]").nth(1).click(); p.wait_for_timeout(200)
+    ok("więcej kg w 2 z 3" in p.locator("#sheet").inner_text(), "the reason is under (i)")
+    p.locator("#sheet button[data-a=sheet-close]").first.click(); p.wait_for_timeout(200)
     p.locator(f"button.fv[data-k=weight][data-i='{sug['id']}']").first.click(); p.wait_for_timeout(200)
     p.locator("button[data-a=con-log]").click(); p.wait_for_timeout(300)
     s0 = p.evaluate("() => { const s = window.Repsmith.S.active.items.find(i => i.exId === 'cable-curl').sets[0]; return [s.weight, s.reps, s.done] }")
@@ -126,7 +129,7 @@ try:
 
     # --- 5. simple mode keeps the per-set setup
     p.evaluate("() => { const R = window.Repsmith; R.S.templates[0].mode = 'simple'; R.persist('templates'); }"); open_plan(p)
-    menu(p, "i2"); p.locator("#sheet button[data-a=menu-pick][data-v=set]").click(); p.wait_for_timeout(250)
+    menu(p, "i2"); p.locator("#pop button[data-a=pop-pick][data-v=set]").click(); p.wait_for_timeout(250)
     ok("trybie zaawansowanym" in p.locator("#sheet").inner_text() and p.locator("#sheet .ps-row").count() == 0, "simple mode: says where to change the sets")
     p.fill("#it-rest", "100"); p.locator("#sheet button[data-a=item-save]").click(); p.wait_for_timeout(250)
     it = item(p, "i2"); ok(it["rest"] == 100 and len(it["perSet"]) == 3, "simple mode save keeps the three sets", json.dumps(it))
@@ -150,7 +153,7 @@ try:
         q = b.new_context(viewport={"width": w, "height": 860}, locale="pl-PL", color_scheme=scheme, has_touch=True).new_page()
         q.on("pageerror", lambda e: errs.append(str(e)))
         q.goto("http://localhost:8797/index.html"); q.wait_for_selector("text=Dziś trening"); q.evaluate(PLAN); open_plan(q)
-        menu(q, "i2"); q.locator("#sheet button[data-a=menu-pick][data-v=set]").click(); q.wait_for_timeout(250)
+        menu(q, "i2"); q.locator("#pop button[data-a=pop-pick][data-v=set]").click(); q.wait_for_timeout(250)
         q.locator("#sheet button[data-a=ps-mode][data-v=diff]").click(); q.wait_for_timeout(150); q.locator("#sheet button[data-a=ps-add]").click(); q.wait_for_timeout(150)
         ok(q.evaluate("() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#sheet .ps-row')].every(r => r.scrollWidth <= r.clientWidth + 1)"), f"rows fit at {w} px ({scheme})")
         if SHOTS: q.screenshot(path=_os.path.join(SHOTS, f"perset_sheet_{w}_{scheme}.png"))

@@ -24,7 +24,7 @@ try:
     for W in (360, 412):
       p = b.new_context(viewport={"width": W, "height": 800}, locale="en-US", color_scheme="dark", has_touch=True, device_scale_factor=1).new_page()
       p.on("pageerror", lambda e: errs.append(str(e)))
-      p.goto("http://localhost:8779/index.html"); p.wait_for_selector("text=Today")
+      p.goto("http://localhost:8779/index.html"); p.wait_for_selector("text=Today"); p.evaluate("() => { window.Repsmith.S.settings.focus = false; }")  # 0.21: focus mode is the default; this test reads every card
       p.evaluate("() => { window.Repsmith.S.templates = []; window.Repsmith.A['plib-use']({ dataset: { v: 'BENCH-PRIO-W4' } }); }")
       p.wait_for_selector("#wv-kg"); p.fill("#wv-kg", "120"); p.locator("button[data-a=wave-start-save]").click(); p.wait_for_timeout(400)
       # import the pack through the normal backup import
@@ -48,7 +48,7 @@ try:
       p.locator("button[data-a=start-day]").click(); p.wait_for_timeout(400)
       if p.locator('button[data-a=ready-pick][data-v="4"]').count(): p.locator('button[data-a=ready-pick][data-v="4"]').click(); p.wait_for_timeout(400)
       ok(p.locator(".ex-thumb img").count() == 2, f"{W}: 2 thumbnails in the workout")
-      ok(p.locator(".ex-thumb.empty").count() == 3, f"{W}: empty add tiles for the others")
+      ok(p.locator(".ex-thumb.empty").count() == 0, f"{W}: 0.21: no empty photo tiles, photos are added from the menu")
       ok(p.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), f"{W}: workout no horizontal overflow")
       if SHOTS: p.screenshot(path=f"{SHOTS}/workout-{W}.png")
       p.locator("button.ex-name[data-v=machine-chest-supported-row]").click(); p.wait_for_timeout(300)

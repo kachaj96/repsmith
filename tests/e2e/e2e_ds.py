@@ -28,7 +28,7 @@ try:
     for scheme in ["dark", "light"]:
       p = b.new_context(viewport={"width": 360, "height": 760}, locale="pl-PL", has_touch=True, color_scheme=scheme).new_page()
       p.on("pageerror", lambda e: errs.append(str(e)))
-      p.goto("http://localhost:8791/index.html"); p.wait_for_selector("text=Dziś trening"); p.wait_for_timeout(300)
+      p.goto("http://localhost:8791/index.html"); p.wait_for_selector("text=Dziś trening"); p.wait_for_timeout(300); p.evaluate("() => { window.Repsmith.S.settings.focus = false; }")  # 0.21: focus mode is the default; this test reads every card
       fam = p.evaluate("() => getComputedStyle(document.body).fontFamily")
       ok(fam.startswith('"Barlow"') or fam.startswith("Barlow"), f"[{scheme}] body font is Barlow ({fam})")
       ok(p.evaluate("() => document.fonts.check('700 16px Barlow') && document.fonts.check('400 16px Barlow')"), f"[{scheme}] Barlow 400 and 700 are loaded from the app (no network)")

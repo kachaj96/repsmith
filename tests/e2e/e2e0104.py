@@ -16,7 +16,7 @@ try:
     b = pw.chromium.launch(); ctx = b.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2, locale="pl-PL", has_touch=True)
     p = ctx.new_page()
     p.on("pageerror", lambda e: errs.append(str(e))); p.on("console", lambda m: errs.append(m.text) if m.type == "error" and "TUNNEL" not in m.text and "fonts" not in m.text else None)
-    p.goto("http://localhost:8790/index.html"); p.wait_for_selector("text=Dziś trening"); click(p, "button[data-a=intro-ok]")
+    p.goto("http://localhost:8790/index.html"); p.wait_for_selector("text=Dziś trening"); p.evaluate("() => { const b = document.querySelector('[data-a=intro-ok]'); if (b) b.click(); }"); p.evaluate("() => { window.Repsmith.S.settings.focus = false; }")  # 0.21: focus mode is the default; this test reads every card
     click(p, "button[data-a=nav][data-v=plans]"); click(p, "button[data-a=nav][data-v=planlib]"); click(p, "button[data-a=plib-goal][data-v=Peak]")
     click(p, "button[data-a=plib-open][data-v=PEAK-BENCH-12]"); click(p, "button[data-a=plib-use]")
     p.evaluate("() => { const S = window.Repsmith.S; S.maxes['bench-press'] = { kg: 120, at: Date.now() }; window.Repsmith.persist('maxes'); }")
@@ -29,9 +29,11 @@ try:
     cards = p.locator(".ex-card")
     ok(cards.count() == 5, f"5 cards: {cards.count()}")
     c1 = cards.nth(1)
-    eb = c1.locator(".ex-eb").inner_text().lower()
-    ok("hantle" in eb, "equipment in the card header (0.17): " + eb)
-    ok(eb.count("·") >= 2, "muscle and equipment in one header line: " + eb)
+    c1.locator("button[data-a=ex-info]").click(); p.wait_for_timeout(200)
+    eb = p.locator("#sheet .muted").first.inner_text().lower()
+    ok("hantle" in eb, "0.21: equipment under (i) on the card: " + eb)
+    ok(eb.count("·") >= 1, "muscles and equipment in one line under (i): " + eb)
+    p.locator("#sheet button[data-a=sheet-close]").first.click(); p.wait_for_timeout(200)
     p.screenshot(path=f"{_OUT}/01-card.png")
     # history sheet
     c1.locator("button[data-a=item-menu]").click(); p.wait_for_timeout(150); p.locator("#sheet button[data-v=hist]").click(); p.wait_for_timeout(200)

@@ -21,7 +21,7 @@ for (const scheme of ['light', 'dark']) for (const w of WIDTHS) {
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(String(e)));
   await p.goto(BASE); await p.waitForFunction(() => window.Repsmith && !document.getElementById('splash'), null, { timeout: 8000 }).catch(() => {});
-  await p.evaluate(() => { const R = window.Repsmith; R.S.settings.seenIntro = true; R.render(); });
+  await p.evaluate(() => { const R = window.Repsmith; const ok = document.querySelector('#sheet [data-a=intro-ok]'); if (ok) ok.click(); R.S.settings.seenIntro = true; R.render(); });
   const c = async s => { await p.locator(s).first().click(); await p.waitForTimeout(250); };
   // data: Hevy history and a library plan
   await c('button[data-a=settings]'); await p.evaluate(() => document.querySelectorAll('.sheet details').forEach(d => { d.open = true; }));
