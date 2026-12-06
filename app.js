@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 
-const VERSION = '0.21.1';
+const VERSION = '0.22.0';
 const SCHEMA = 1;
 
 /* ---------- i18n ---------- */
@@ -524,6 +524,9 @@ const L = () => (S.settings.lang === 'en' ? 1 : 0);
 /* ---------- icons ---------- */
 Object.assign(STR.pl, { journal: 'Dziennik', jrWorkouts: 'Treningi', setPlus: 'Seria', setMinus: 'Seria', setPlusA: 'Dodaj serię', setMinusA: 'Usuń ostatnią niezrobioną serię', setRemoved: n => `Usunięto serię ${n}`, undo: 'Cofnij', undone: 'Cofnięto', moreMenu: 'Więcej', toolNote: 'Notatka', toolSwap: 'Zamień', toolRest: 'Przerwa', toolHist: 'Historia', noSetToRemove: 'Brak serii do usunięcia' });
 Object.assign(STR.en, { journal: 'Log', jrWorkouts: 'Workouts', setPlus: 'Set', setMinus: 'Set', setPlusA: 'Add a set', setMinusA: 'Remove the last open set', setRemoved: n => `Set ${n} removed`, undo: 'Undo', undone: 'Undone', moreMenu: 'More', toolNote: 'Note', toolSwap: 'Swap', toolRest: 'Rest', toolHist: 'History', noSetToRemove: 'No set to remove' });
+/* 0.22: undo toasts, error screen, empty states (designmotionhq patterns: undo-ux, app-guard, bottom-sheets, empty-states) */
+Object.assign(STR.pl, { exRemoved: e => `Usunięto: ${e}`, sessionDeleted: 'Usunięto trening', mDeleted: 'Usunięto pomiar', runDeleted: 'Usunięto bieg', crashTitle: 'Coś poszło nie tak', crashText: 'Aplikacja trafiła na błąd. Twoje dane i trening w toku są zapisane na telefonie.', crashBack: 'Wróć do treningu', crashHome: 'Na ekran główny', crashReload: 'Uruchom ponownie', crashAgain: 'Błąd się powtarza. Uruchom aplikację ponownie.', crashDetails: 'Szczegóły błędu', emptyStart: 'Zacznij trening', sheetGrab: 'Przeciągnij w dół, aby zamknąć' });
+Object.assign(STR.en, { exRemoved: e => `Removed: ${e}`, sessionDeleted: 'Workout deleted', mDeleted: 'Measurement deleted', runDeleted: 'Run deleted', crashTitle: 'Something went wrong', crashText: 'The app hit an error. Your data and the workout in progress are saved on this phone.', crashBack: 'Back to workout', crashHome: 'Go to home screen', crashReload: 'Restart', crashAgain: 'The error keeps coming back. Restart the app.', crashDetails: 'Error details', emptyStart: 'Start workout', sheetGrab: 'Drag down to close' });
 const I = {
   link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -590,7 +593,7 @@ Object.assign(STR.pl, {
   undoFail: "Nie mogę zrobić kopii bezpieczeństwa przed importem, więc niczego nie zmieniam.",
   undoBtn: d => `Cofnij ostatni import (stan z ${d})`,
   undoQ: (d, lost) => `Przywrócić dane sprzed importu z ${d}?` + (lost ? ` Treningi dodane od tamtej pory (${lost}) znikną.` : ''),
-  undone: "Import cofnięty",
+  importUndone: "Import cofnięty",
   hvBtn: "Import z Hevy (CSV)",
   hvTitle: "Import z Hevy",
   hvErrFormat: "To nie wygląda na eksport z Hevy. W Hevy: Profil → Ustawienia → Eksport danych, i wybierz plik CSV.",
@@ -615,7 +618,7 @@ Object.assign(STR.en, {
   undoFail: "I cannot make a safety copy before the import, so nothing was changed.",
   undoBtn: d => `Undo last import (state from ${d})`,
   undoQ: (d, lost) => `Restore the data from before the import on ${d}?` + (lost ? ` Workouts added since then (${lost}) will be gone.` : ''),
-  undone: "Import undone",
+  importUndone: "Import undone",
   hvBtn: "Import from Hevy (CSV)",
   hvTitle: "Import from Hevy",
   hvErrFormat: "This does not look like a Hevy export. In Hevy: Profile → Settings → Export data, and pick the CSV file.",
@@ -1513,6 +1516,8 @@ function toast(msg, undo) {
   el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   clearTimeout(toast._t); toast._t = setTimeout(() => { el.hidden = true; el.classList.remove('show'); S._toastUndo = null; }, undo ? 5000 : 2200);
 }
+/* 0.22 (undo-ux): do it now, give 5 s to take it back, instead of asking "are you sure?" first */
+function undoable(msg, restore) { toast(msg, () => { restore(); toast(t('undone')); }); }
 
 /* ---------- render: shell ---------- */
 let _wake = null;
@@ -1638,7 +1643,7 @@ function vToday() {
     main = `<div class="hero"><div class="eyebrow dateline">${esc(longDate(now()))}</div><h1>${esc(day.name)}</h1><div class="sub">${esc(t('exercisesN', items.length))}${items.length ? ' · ' + esc(t('estMin', mins)) : ''}${bi ? ' · ' + esc(weekLabel(bi)) : ''}${bi && bi.deload ? ` <span class="tag p">${esc(dlLabel(bi))}</span>` : ''}</div></div>
       ${weekBar(tpl, wc)}
       ${coachCards(tpl, bi)}
-      ${items.length ? `<div class="card">${rows}</div>` : `<div class="empty">${esc(t('planEmptyDay'))}</div>`}
+      ${items.length ? `<div class="card">${rows}</div>` : `<div class="empty">${esc(t('planEmptyDay'))}<button class="btn small" data-a="open-plan" data-v="${tpl.id}">${esc(t('pvEdit'))}</button></div>`}
       ${S.active ? '' : `<div><button class="linkish other-day" data-a="other-day" data-v="${day.id}">${esc(t('otherDay'))}</button></div>`}
       ${skipNote(tpl)}
       ${S.active ? '' : `<div class="cta-dock"><button class="btn primary block" data-a="start-day">${esc(t('startWorkout'))}</button></div>`}`;
@@ -2309,7 +2314,7 @@ function vHistory() {
     body = list ? `<div class="card">${list}</div>` : `<div class="empty">${esc(t('runNone'))}<button class="btn small" data-a="run-new">${esc(t('runLog'))}</button></div>`;
   } else {
     const list = [...S.sessions].sort((a, b) => b.startedAt - a.startedAt).map(histRow).join('');
-    body = mode === 'cal' ? calView() : (list ? `<div class="card">${list}</div>` : `<div class="empty">${esc(t('noSessions'))}</div>`);
+    body = mode === 'cal' ? calView() : (list ? `<div class="card">${list}</div>` : `<div class="empty">${esc(t('noSessions'))}${emptyStartBtn()}</div>`);
   }
   return `<main class="screen">${topbar()}${resumeBanner()}<div class="head-row"><h1 class="mid">${esc(t('journal'))}</h1>${tools}</div>${journalTabs('history')}${body}</main>`;
 }
@@ -2560,7 +2565,7 @@ function vProgress() {
 }
 function vStrength() {
   const pg = S.prog;
-  if (!S.sessions.length) return `<div class="empty">${esc(t('noStrength'))}</div>`;
+  if (!S.sessions.length) return `<div class="empty">${esc(t('noStrength'))}${emptyStartBtn()}</div>`;
   const exs = progressExercises();
   if (!pg.exId || !exs.includes(pg.exId)) pg.exId = pg.exId && S.ex.get(pg.exId) && entriesFor(pg.exId).length ? pg.exId : exs[0] || null;
   let exBlock = '';
@@ -2604,6 +2609,8 @@ function barChart(series) {
   const xl = `<text x="${L}" y="${H - 6}" class="ct">${esc(dl(series[0].start))}</text><text x="${W - R}" y="${H - 6}" class="ct" text-anchor="end">${esc(dl(series[series.length - 1].start))}</text>`;
   return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('runWeekly'))}">${grid}${bars}${xl}</svg><figcaption class="tip" id="runbar-tip">${esc(t('tapHint'))}</figcaption></figure>`;
 }
+/* 0.22 (empty-states): an empty screen names the next step; the workout starts from Today, where the plan's day is */
+const emptyStartBtn = () => S.active ? '' : `<button class="btn small" data-a="nav" data-v="today">${esc(t('emptyStart'))}</button>`;
 function vRuns() {
   const add = `<button class="btn primary block" data-a="run-new">${esc(t('runLog'))}</button>`;
   if (!S.runs.length) return `${add}<div class="empty">${esc(t('runNone'))}</div>`;
@@ -3170,7 +3177,7 @@ function renderSheet() {
       ${disc('set-view', t('viewTitle'), viewBlock())}${disc('set-workout', t('secWorkout'), workout)}${disc('set-sound', t('secSound'), sound)}${disc('set-coach', t('coachSec'), coach)}${disc('set-data', t('secData'), data)}
       <div class="credits"><div class="brand">${I.tally}<span>Repsmith</span></div><div>${esc(t('madeBy'))}</div><div class="muted small">${esc(t('bodyCredit'))}</div><div class="muted small">${esc(t('version'))} ${VERSION} · ${esc(DB.ok ? t('dataLocal') : t('storageOff'))}</div></div>`;
   }
-  el.innerHTML = `<div class="scrim ${fresh ? 'enter' : ''}" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
+  el.innerHTML = `<div class="scrim ${fresh ? 'enter' : ''}" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true"><div class="sheet-grab" title="${esc(t('sheetGrab'))}" aria-hidden="true"></div>${body}</div></div>`;
   document.body.style.overflow = 'hidden';
   if (sh.type === 'picker' && sh._focus) { const i = $('#pickq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 }
@@ -3771,7 +3778,12 @@ const A = {
       fail: () => { each(x => { if (x.fail) { delete x.fail; if (x.rpeAuto && x.rpe === '10') x.rpe = ''; delete x.rpeAuto; } else { x.fail = true; if (x.rpe === '' || x.rpe == null) { x.rpe = '10'; x.rpeAuto = true; } } refresh(x); }); saveActive(); render(); },
       drop: () => { each(x => { if (x.drop) delete x.drop; else x.drop = true; refresh(x); }); saveActive(); render(); },
       note: () => openSheet({ type: 'setNote', itemId: it.id, setId: s.id, text: s.note || '' }),
-      del: () => { const ids = pair.map(x => x.id); it.sets = it.sets.filter(x => !ids.includes(x.id)); saveActive(); render(); },
+      del: () => {
+        const ids = pair.map(x => x.id), before = it.sets.slice(), label = setTag(it, pair[0]);
+        if (S.con && ids.includes(S.con.s)) S.con = null;
+        it.sets = it.sets.filter(x => !ids.includes(x.id)); saveActive(); render();
+        undoable(t('setRemoved', label), () => { const cur = findItem(it.id); if (!cur) return; cur.sets = before; saveActive(); render(); });
+      },
     } });
   },
   'setnote-save': () => {
@@ -3792,7 +3804,11 @@ const A = {
     toast(t('setRemoved', label), () => { const cur = findItem(it.id); if (!cur) return; cur.sets = before; saveActive(); render(); toast(t('undone')); });
   },
   'toast-undo': () => { const f = S._toastUndo; S._toastUndo = null; const el = $('#toast'); if (el) el.hidden = true; if (f) f(); },
-  'del-set': el => { const it = findItem(el.dataset.i); const ex = S.ex.get(it.exId); it.sets.splice(-(ex && ex.unilateral ? 2 : 1)); saveActive(); render(); },
+  'del-set': el => {
+    const it = findItem(el.dataset.i); if (!it || !it.sets.length) return; const ex = S.ex.get(it.exId);
+    const before = it.sets.slice(), gone = it.sets.splice(-(ex && ex.unilateral ? 2 : 1)); saveActive(); render();
+    undoable(t('setRemoved', setTag(it, gone[0])), () => { const cur = findItem(it.id); if (!cur) return; cur.sets = before; saveActive(); render(); });
+  },
   'prog-tab': el => { S.prog.tab = el.dataset.v; render(); },
   'jr-tab': el => { const v = el.dataset.v; if (v === 'history') { go('history'); return; } S.prog = S.prog || { tab: 'strength', exId: null, week: 0, metric: 'weight' }; S.prog.tab = v; if (S.view === 'progress') render(); else go('progress'); },
   'prog-ex': el => { S.prog.tab = 'strength'; S.prog.exId = el.dataset.v; render(); window.scrollTo(0, 0); },
@@ -3827,7 +3843,11 @@ const A = {
     if (num(rec.weight) > 0) S.prog.metric = 'weight';
     persist('measurements'); closeSheet(); toast(t('saved')); render();
   },
-  'm-del': () => { const id = S.sheet.editId; ask(t('deleteMeasurement') + '?', () => { S.measurements = S.measurements.filter(x => x.id !== id); persist('measurements'); render(); }, { danger: true, yes: t('delete') }); },
+  'm-del': () => {
+    const id = S.sheet.editId, i = S.measurements.findIndex(x => x.id === id), gone = S.measurements[i]; if (!gone) return;
+    S.measurements = S.measurements.filter(x => x !== gone); persist('measurements'); closeSheet(); render();
+    undoable(t('mDeleted'), () => { if (S.measurements.some(x => x.id === id)) return; S.measurements.splice(Math.min(i, S.measurements.length), 0, gone); persist('measurements'); render(); });
+  },
   'run-new': () => openSheet({ type: 'run', d: runDraft(), err: null }),
   'run-edit': el => { const r = S.runs.find(x => x.id === el.dataset.v); if (r) openSheet({ type: 'run', editId: r.id, d: runDraft(r), err: null }); },
   'run-type': el => { S.sheet.d.type = el.dataset.v; renderSheet(); },
@@ -3852,7 +3872,11 @@ const A = {
     S.settings.runUnit = d.unit; persist('runs', 'settings'); closeSheet(); render();
     if (!old && S.settings.calm !== true) openSheet({ type: 'runDone', id: run.id }); else toast(t('saved'));
   },
-  'run-del': () => { const id = S.sheet.editId; ask(t('runDelQ'), () => { S.runs = S.runs.filter(x => x.id !== id); persist('runs'); render(); }, { danger: true, yes: t('delete') }); },
+  'run-del': () => {
+    const id = S.sheet.editId, i = S.runs.findIndex(x => x.id === id), gone = S.runs[i]; if (!gone) return;
+    S.runs = S.runs.filter(x => x !== gone); persist('runs'); closeSheet(); render();
+    undoable(t('runDeleted'), () => { if (S.runs.some(x => x.id === id)) return; S.runs.splice(Math.min(i, S.runs.length), 0, gone); persist('runs'); render(); });
+  },
   'run-bar': el => {
     const w = RUNBARS[+el.dataset.v], tip = $('#runbar-tip'); if (!w || !tip) return;
     tip.textContent = `${t('runWeekOf', fmtDate(w.start, { day: 'numeric', month: 'short' }))}: ${fmtKmL(w.distM)} km${w.n ? ` · ${w.n}×` : ''}`;
@@ -3954,7 +3978,12 @@ const A = {
         grp: () => groupMenu(S.active.items, it, saveActive),
         up: () => { S.active.items.splice(i, 1); S.active.items.splice(i - 1, 0, it); normGroups(S.active.items); saveActive(); render(); },
         down: () => { S.active.items.splice(i, 1); S.active.items.splice(i + 1, 0, it); normGroups(S.active.items); saveActive(); render(); },
-        del: () => { S.active.items = S.active.items.filter(x => x !== it); normGroups(S.active.items); saveActive(); render(); },
+        del: () => {
+          const act = S.active, before = act.items.slice(), groups = before.map(x => x.group);
+          if (S.con && S.con.i === it.id) S.con = null;
+          act.items = act.items.filter(x => x !== it); normGroups(act.items); saveActive(); render();
+          undoable(t('exRemoved', exName(it.exId)), () => { if (S.active !== act) return; before.forEach((x, k) => { if (groups[k] == null) delete x.group; else x.group = groups[k]; }); act.items = before; saveActive(); render(); });
+        },
       } });
   },
   'focus-item': el => { S.focusId = el.dataset.i; render(); scrollToItem(el.dataset.i); },
@@ -4098,7 +4127,12 @@ const A = {
 
   /* history */
   'open-session': el => go('session', el.dataset.v),
-  'session-del': el => ask(t('deleteSessionQ'), () => { const gone = S.sessions.find(x => x.id === el.dataset.v); S.sessions = S.sessions.filter(x => x.id !== el.dataset.v); if (gone) new Set(gone.items.map(i => i.exId)).forEach(recalcAllPRs); persist('sessions'); go('history'); }, { danger: true, yes: t('delete') }),
+  'session-del': el => {
+    const id = el.dataset.v, i = S.sessions.findIndex(x => x.id === id), gone = S.sessions[i]; if (!gone) return;
+    const exIds = new Set(gone.items.map(x => x.exId));
+    S.sessions = S.sessions.filter(x => x !== gone); exIds.forEach(recalcAllPRs); persist('sessions'); go('history');
+    undoable(t('sessionDeleted'), () => { if (S.sessions.some(x => x.id === id)) return; S.sessions.splice(Math.min(i, S.sessions.length), 0, gone); exIds.forEach(recalcAllPRs); persist('sessions'); render(); });
+  },
 
   /* library */
   'ex-detail': el => openSheet({ type: 'exDetail', exId: el.dataset.v }),
@@ -4139,7 +4173,7 @@ const A = {
     const u = await DB.get('undo'); if (!u || !u.data) { S._undo = null; renderSheet(); return; }
     const d = fmtDate(u.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const ids = new Set((u.data.sessions || []).map(x => x.id)); const lost = S.sessions.filter(x => !ids.has(x.id)).length;
-    ask(t('undoQ', d, lost), async () => { await applyBackup(u.data); await DB.set('undo', null); S._undo = null; toast(t('undone')); go('today'); }, { yes: t('confirm') });
+    ask(t('undoQ', d, lost), async () => { await applyBackup(u.data); await DB.set('undo', null); S._undo = null; toast(t('importUndone')); go('today'); }, { yes: t('confirm') });
   },
   theme: el => { S.settings.theme = el.dataset.v; persist('settings'); applyTheme(); renderSheet(); },
   'sound-test': () => { ensureAudio(); silentLoop(true); if (!audioCtx) return toast('Audio niedostępne'); const was = S.settings.sound; S.settings.sound = true; beep(); S.settings.sound = was; setTimeout(() => { if (!S.timer) silentLoop(false); }, 1500); },
@@ -4177,11 +4211,17 @@ const A = {
   },
   'es-del': () => {
     const sh = S.sheet; const ses = S.sessions.find(x => x.id === sh.sesId); const it = ses && ses.items.find(x => x.id === sh.itemId); if (!it) return;
+    const snap = clone(ses), at = S.sessions.indexOf(ses), exId = it.exId;
     it.sets = it.sets.filter(x => x.id !== sh.setId);
     if (!it.sets.some(x => x.done)) ses.items = ses.items.filter(x => x !== it);
     if (!ses.items.length) S.sessions = S.sessions.filter(x => x !== ses);
-    recalcAllPRs(it.exId); persist('sessions'); closeSheet(); toast(t('esDeleted'));
+    recalcAllPRs(it.exId); persist('sessions'); closeSheet();
     if (!ses.items.length) go('history'); else render();
+    undoable(t('esDeleted'), () => {
+      const j = S.sessions.findIndex(x => x.id === snap.id);
+      if (j >= 0) S.sessions[j] = snap; else S.sessions.splice(Math.min(at, S.sessions.length), 0, snap);
+      recalcAllPRs(exId); persist('sessions'); render();
+    });
   },
   'gear-open': () => { openSheet({ type: 'gear', g: clone(gearCfg()), err: null }); },
   'gear-unit': el => { S.sheet.g.unit = el.dataset.v; renderSheet(); },
@@ -4656,7 +4696,73 @@ async function boot() {
   }
 }
 window.Repsmith = { S, A, C, CD, substitutes, e1rm, rpePct, prEvents, weeklyVolume, weekStart, bodyweightAt, normTarget, normItem, initItemSheet, applyItemTargets, defaultItem, render, persist, backupObj, oneRm, startTimer, stopTimer };
-boot().catch(err => {
+/* 0.22 (app-guard): an error after start never leaves a dead screen. The data is saved on every change,
+   so the panel only has to bring the user back; a start-up failure keeps the screen below. */
+let _crashN = 0, _crashAt = 0;
+function crash(err) {
+  if (!S._ready || !err) return;
+  if (err && (err.name === 'AbortError' || /cancel/i.test(String(err.message || err)))) return; // share sheet closed etc.
+  const msg = String(err.stack || err.message || err).slice(0, 1500);
+  if (/ResizeObserver loop|^Script error\.?$/.test(msg)) return;
+  const t0 = Date.now(); _crashN = t0 - _crashAt < 4000 ? _crashN + 1 : 1; _crashAt = t0;
+  let tt = k => k; try { t('crashTitle'); tt = t; } catch (e) {}
+  let el = document.getElementById('crash');
+  if (!el) { el = document.createElement('div'); el.id = 'crash'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'crash-h'); document.body.appendChild(el); }
+  const again = _crashN > 2;
+  el.innerHTML = `<div class="crash-card"><div class="eyebrow">Repsmith</div><h2 id="crash-h">${esc(tt('crashTitle'))}</h2><p>${esc(tt(again ? 'crashAgain' : 'crashText'))}</p>
+    ${again ? '' : `<button class="btn primary block" data-crash="back">${esc(tt(S.active ? 'crashBack' : 'crashHome'))}</button>`}
+    <button class="btn block" data-crash="reload">${esc(tt('crashReload'))}</button>
+    <details><summary>${esc(tt('crashDetails'))}</summary><pre>${esc(msg)}</pre></details></div>`;
+  el.hidden = false; document.body.style.overflow = 'hidden';
+  const f = el.querySelector('.btn'); if (f) f.focus();
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-crash]'); if (!b) return;
+  ev.stopPropagation(); ev.preventDefault();
+  if (b.dataset.crash === 'reload') { location.reload(); return; }
+  const el = document.getElementById('crash'); if (el) el.hidden = true;
+  document.body.style.overflow = '';
+  try { S.sheet = null; renderSheet(); go(S.active ? 'workout' : 'today'); } catch (e) { crash(e); }
+}, true);
+window.addEventListener('error', ev => { if (ev.target && ev.target !== window) return; crash(ev.error || (ev.message && ev.message !== 'Script error.' ? new Error(ev.message) : null)); });
+window.addEventListener('unhandledrejection', ev => crash(ev.reason));
+window.RepsmithCrash = crash;
+
+/* 0.22 (bottom-sheets): drag a sheet down by its top (handle or title) to close it, same as the close button */
+(() => {
+  let d = null;
+  const sheetEl = () => document.querySelector('#sheet .sheet');
+  document.addEventListener('pointerdown', ev => {
+    if (!S.sheet || ev.button > 0) return;
+    const sh = ev.target.closest('#sheet .sheet'); if (!sh) return;
+    const top = ev.target.closest('.sheet-grab, .sheet-head');
+    if (!top || (ev.target.closest('button, input, select, textarea, a, label') && !ev.target.closest('.sheet-grab'))) return;
+    d = { y: ev.clientY, t: Date.now(), dy: 0, id: ev.pointerId, sh };
+  }, { passive: true });
+  document.addEventListener('pointermove', ev => {
+    if (!d || ev.pointerId !== d.id) return;
+    d.dy = Math.max(0, ev.clientY - d.y);
+    if (d.dy > 4) { d.sh.style.transition = 'none'; d.sh.style.transform = `translateY(${d.dy}px)`; }
+  }, { passive: true });
+  const end = ev => {
+    if (!d || (ev && ev.pointerId !== d.id)) return;
+    const { dy, t: t0, sh } = d; d = null;
+    const fast = dy / Math.max(1, Date.now() - t0) > 0.6;
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (dy > 90 || (fast && dy > 30)) {
+      if (dy > 4) S._swallow = Date.now(); // the release is not a tap on what is under the finger
+      const close = () => { if (sheetEl() === sh) A['sheet-close'](); };
+      if (reduce) { close(); return; }
+      sh.style.transition = 'transform .18s ease-in'; sh.style.transform = 'translateY(100%)'; setTimeout(close, 170);
+    } else if (dy > 0) {
+      if (dy > 4) S._swallow = Date.now();
+      sh.style.transition = reduce ? 'none' : 'transform .2s ease-out'; sh.style.transform = '';
+    }
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+})();
+
+boot().then(() => { S._ready = true; }).catch(err => {
   settleSplash('failed');
   const pl = (navigator.language || 'pl').startsWith('pl');
   const app = document.getElementById('app');

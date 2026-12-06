@@ -1,4 +1,4 @@
-# Repsmith v0.21.1
+# Repsmith v0.22.0
 
 Autor: Adrian Drożdżyński
 
@@ -52,6 +52,16 @@ Od v0.11.1 obie aplikacje wdrażają Smith Design System v1 (`smith-design-syste
 
 
 Od v0.11.0 Repsmith jest w jednej rodzinie z Runsmith: ten sam kafel ikony i grubość linii, karty, sprężyste animacje i jasny lub ciemny motyw zgodnie z telefonem. Od v0.19.0 ma własny system: Barlow (pliki w `fonts/`, bez sieci), akcent oliwkowy.
+
+## Zmiany w v0.22.0
+
+Wzorce UX z biblioteki designmotionhq (undo-ux, app-guard, bottom-sheets, empty-states), napisane od nowa w stylu Repsmith.
+
+- Usuwanie bez pytania "Na pewno?": seria (menu serii i przycisk −), ćwiczenie z treningu, seria w starym treningu, cały trening, pomiar i bieg znikają od razu, a toast "Cofnij" przez 5 sekund pozwala to odwrócić (pasek pokazuje, ile czasu zostało). Usunięcie planu i wczytanie kopii nadal pytają.
+- Ekran błędu dla całej aplikacji: błąd w trakcie działania pokazuje panel z "Wróć do treningu" (albo "Na ekran główny") i "Uruchom ponownie", ze szczegółami do przesłania. Trening w toku zostaje.
+- Arkusze zamykasz przeciągnięciem w dół za uchwyt albo tytuł, tak samo jak krzyżykiem (niezapisane zmiany przepadają jak przy "Anuluj").
+- Puste ekrany mówią, co dalej: Historia i Postęp bez treningów mają "Zacznij trening", dzień planu bez ćwiczeń ma "Edytuj plan".
+- Poprawka: po cofnięciu usuniętej serii toast mówił "Import cofnięty".
 
 ## Zmiany w v0.21.1
 
