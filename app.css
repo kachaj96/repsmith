@@ -1304,3 +1304,27 @@ button.linkish { color: var(--text); }
 .sets .set.edit .kind-btn { background: none; }
 .sets .set.edit { box-shadow: inset 0 0 0 2px var(--text); border-radius: var(--r-in); }
 .wk-bar .tool { min-height: 48px; }
+
+/* 0.22: designmotionhq patterns, rebuilt in the Smith system */
+/* undo-ux: the toast shows how long the second chance lasts; the Undo button is a full thumb target */
+.toast.has-act { position: fixed; overflow: hidden; padding-right: 8px; }
+.toast.has-act::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; opacity: .45; transform-origin: left; animation: rs-undo 5s linear forwards; }
+.toast-act { min-height: 44px; min-width: 64px; margin: -12px 0; padding: 0 10px; }
+@keyframes rs-undo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .toast.has-act::after { animation: none; transform: scaleX(.5); } }
+
+/* bottom-sheets: a handle that says "drag me down"; the top of the sheet is a drag area, not a scroll area */
+.sheet-grab { flex-shrink: 0; align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: -6px 0 -2px; position: relative; touch-action: none; }
+.sheet-grab::before { content: ''; position: absolute; inset: -14px -40px; }
+.sheet-head { touch-action: none; }
+.sheet { overscroll-behavior: contain; }
+
+/* app-guard: the whole-app error panel */
+#crash { position: fixed; inset: 0; z-index: 100; background: var(--scrim); display: flex; align-items: center; justify-content: center; padding: calc(16px + var(--sat)) 16px calc(16px + var(--sab)); }
+#crash[hidden] { display: none; }
+.crash-card { background: var(--bg); border-radius: var(--r-out, 20px); box-shadow: var(--sh-lg); padding: 20px 16px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+.crash-card h2 { margin: 0; font-size: 22px; }
+.crash-card p { margin: 0; color: var(--muted); }
+.crash-card details { font-size: 13px; color: var(--muted); }
+.crash-card summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.crash-card pre { white-space: pre-wrap; word-break: break-word; max-height: 30vh; overflow: auto; margin: 0; font-size: 12px; }
