@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 
-const VERSION = '0.21.1';
+const VERSION = '0.21.2';
 const SCHEMA = 1;
 
 /* ---------- i18n ---------- */
@@ -1313,9 +1313,15 @@ function previousFor(exId, beforeTs) {
 function matchPrev(prevItem, item, idx) {
   if (!prevItem) return null;
   const set = item.sets[idx];
-  const ord = item.sets.slice(0, idx + 1).filter(s => s.kind === set.kind && s.side === set.side).length - 1;
-  const cands = prevItem.sets.filter(s => s.kind === set.kind && (s.side || null) === (set.side || null) && s.done !== false);
-  return cands[ord] || null;
+  const side = x => x.side || null;
+  const ord = item.sets.slice(0, idx + 1).filter(s => s.kind === set.kind && side(s) === side(set)).length - 1;
+  const cands = prevItem.sets.filter(s => s.kind === set.kind && side(s) === side(set) && s.done !== false);
+  if (cands.length || set.kind === 'warmup') return cands[ord] || null;
+  // 0.21.2: the plan changed the set layout (top + back-off -> straight or per-set ranges, or back): no set of this kind last time,
+  // so match by order among the working sets, otherwise "Poprz." goes blank after editing the exercise in the plan
+  const work = x => x.kind !== 'warmup' && side(x) === side(set);
+  const ordW = item.sets.slice(0, idx + 1).filter(work).length - 1;
+  return prevItem.sets.filter(x => work(x) && x.done !== false)[ordW] || null;
 }
 function fmtSet(s, ex) {
   if (!s) return '–';

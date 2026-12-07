@@ -161,6 +161,16 @@ try:
         ok("Góra A" in p.locator(".pl-day").first.inner_text(), f"{T} the day menu renames the day")
         ok(p.evaluate(NOOVER), f"{T} plan: no sideways scroll")
         p.context.close()
+    # 0.21.2: changing the exercise in the plan (top + back-off -> per-set ranges) keeps "Poprz." by the order of the working sets
+    p = b.new_context(viewport={"width": 360, "height": 740}, locale="pl-PL").new_page(); p.on("pageerror", lambda e: errs.append(str(e)))
+    p.goto(URL); p.wait_for_selector("text=Dziś trening"); p.evaluate(SEED); p.wait_for_timeout(300)
+    p.evaluate("""() => { const R = window.Repsmith, it = R.S.templates[0].days[0].items[0]; Object.assign(it, { scheme: 'straight', sets: 2, reps: '6-9', perSet: [{ reps: '6-9', rpe: 10, rpeMax: 10 }, { reps: '10-12', rpe: 9, rpeMax: 9 }] }); R.persist('templates'); R.render(); }""")
+    p.locator(".cta-dock button[data-a=start-day]").click(); p.wait_for_timeout(500)
+    if p.locator("button[data-a=ready-pick]").count(): p.locator("button[data-a=ready-pick][data-v='']").click(); p.wait_for_timeout(300)
+    kinds = p.evaluate("() => window.Repsmith.S.active.items[0].sets.map(x => x.kind).join(',')")
+    pv = [x.strip() for x in p.locator(".ex-card .set .kind-btn .pv").all_inner_texts()]
+    ok(kinds == "work,work" and pv == ["60×8 @10", "55×11 @9"], "after switching top + back-off to per-set ranges, each set still shows its previous result", f"{kinds} {pv}")
+    p.context.close()
     ok(errs == [], "no page errors", " | ".join(errs))
     b.close()
 finally:

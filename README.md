@@ -1,4 +1,4 @@
-# Repsmith v0.21.1
+# Repsmith v0.21.2
 
 Autor: Adrian Drożdżyński
 
@@ -52,6 +52,10 @@ Od v0.11.1 obie aplikacje wdrażają Smith Design System v1 (`smith-design-syste
 
 
 Od v0.11.0 Repsmith jest w jednej rodzinie z Runsmith: ten sam kafel ikony i grubość linii, karty, sprężyste animacje i jasny lub ciemny motyw zgodnie z telefonem. Od v0.19.0 ma własny system: Barlow (pliki w `fonts/`, bez sieci), akcent oliwkowy.
+
+## Zmiany w v0.21.2
+
+- Poprawka: po zmianie ustawień ćwiczenia w planie (np. top set + back-off na zwykłe serie albo „Różne w każdej serii”) znikały poprzednie wyniki przy seriach. Seria była łączona z poprzednim treningiem tylko po typie (top, back-off, zwykła), a po zmianie układu typy się nie zgadzały. Teraz, gdy w poprzednim treningu nie ma serii tego typu, wynik jest brany po kolejności serii roboczych. Rozgrzewka dalej pasuje tylko do rozgrzewki. Historia w dzienniku nie była tracona.
 
 ## Zmiany w v0.21.1
 
