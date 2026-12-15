@@ -3,6 +3,7 @@ _HERE = _os.path.dirname(_os.path.abspath(__file__)); _APP = _os.path.abspath(_o
 _OUT = _os.path.join(_tf.gettempdir(), "repsmith-shots"); _os.makedirs(_OUT, exist_ok=True)
 import subprocess, sys, time
 from playwright.sync_api import sync_playwright
+import _nosplash  # noqa: F401  (the start animation is tested in e2e_splash.py)
 SH = _OUT
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8774", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 errs = []; P = F = 0
@@ -59,7 +60,7 @@ try:
       for (const d of [1, 2, 8, 9, 16]) { const o = JSON.parse(JSON.stringify(S.sessions[0])); o.id = 'c' + d; o.startedAt = now - d * 864e5; o.endedAt = o.startedAt + 3600e3; S.sessions.push(o); }
       R.persist('sessions'); }""")
     # --- calendar
-    click(p, "button[data-a=nav][data-v=history]")
+    click(p, "button[data-a=nav][data-tab=journal]"); click(p, "button[data-a=jr-tab][data-v=history]")
     click(p, "button[data-a=hist-mode][data-v=cal]")
     ok(p.locator(".cal-c.has").count() >= 3, f"calendar marks days: {p.locator('.cal-c.has').count()}")
     ok(p.locator(".cal-c.today").count() == 1, "today marked")

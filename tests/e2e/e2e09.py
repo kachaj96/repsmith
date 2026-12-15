@@ -3,6 +3,7 @@ _HERE = _os.path.dirname(_os.path.abspath(__file__)); _APP = _os.path.abspath(_o
 _OUT = _os.path.join(_tf.gettempdir(), "repsmith-shots"); _os.makedirs(_OUT, exist_ok=True)
 FIX = _os.environ.get("HEVY_FILE") or _os.path.join(_HERE, "..", "fixtures", "hevy_sample.csv")
 from playwright.sync_api import sync_playwright
+import _nosplash  # noqa: F401  (the start animation is tested in e2e_splash.py)
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8782", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 errs = []; P = F = 0
 def ok(c, m):
@@ -14,7 +15,7 @@ try:
   with sync_playwright() as pw:
     b = pw.chromium.launch(); ctx = b.new_context(viewport={"width": 360, "height": 780}, locale="pl-PL", has_touch=True)
     p = ctx.new_page(); p.on("pageerror", lambda e: errs.append(str(e)))
-    p.goto("http://localhost:8782/index.html"); p.wait_for_selector("text=Dziś trening"); click(p, "button[data-a=intro-ok]")
+    p.goto("http://localhost:8782/index.html"); p.wait_for_selector("text=Dziś trening"); p.evaluate("() => { const b = document.querySelector('[data-a=intro-ok]'); if (b) b.click(); }")
     # wrong file first
     click(p, "button[data-a=settings]")
     bad = _os.path.join(_tf.gettempdir(), "bad.csv"); open(bad, "w").write("foo,bar\n1,2\n")

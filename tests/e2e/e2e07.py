@@ -3,6 +3,7 @@ _HERE = _os.path.dirname(_os.path.abspath(__file__)); _APP = _os.path.abspath(_o
 _OUT = _os.path.join(_tf.gettempdir(), "repsmith-shots"); _os.makedirs(_OUT, exist_ok=True)
 import subprocess, sys, time, os
 from playwright.sync_api import sync_playwright
+import _nosplash  # noqa: F401  (the start animation is tested in e2e_splash.py)
 SH = _OUT
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8772", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 errs = []; P = F = 0
@@ -63,7 +64,7 @@ try:
     p.screenshot(path=f"{SH}/10-today-last.png")
 
     # --- history: edit a past set
-    click(p, "button[data-a=nav][data-v=history]"); click(p, "button[data-a=open-session]")
+    click(p, "button[data-a=nav][data-tab=journal]"); click(p, "button[data-a=jr-tab][data-v=history]"); click(p, "button[data-a=open-session]")
     tags = p.locator("button.tag[data-a=es-open]").filter(has_not_text="+")
     ok(tags.count() == 2, f"history shows tappable sets: {tags.count()}")
     tags.first.click(); p.wait_for_timeout(200)

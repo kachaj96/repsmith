@@ -1,6 +1,8 @@
 """v0.10.4: equipment line and muscle tag on the card, set menu (failure, drop, warm-up, note, delete), exercise history sheet."""
 import os as _os, tempfile as _tf, subprocess, sys, time
 from playwright.sync_api import sync_playwright
+import _nosplash  # noqa: F401  (the start animation is tested in e2e_splash.py)
+from _nosplash import con_log, con_field
 _APP = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", ".."))
 _OUT = _os.path.join(_tf.gettempdir(), "repsmith-shots"); _os.makedirs(_OUT, exist_ok=True)
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8790", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
@@ -15,7 +17,7 @@ try:
     b = pw.chromium.launch(); ctx = b.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2, locale="pl-PL", has_touch=True)
     p = ctx.new_page()
     p.on("pageerror", lambda e: errs.append(str(e))); p.on("console", lambda m: errs.append(m.text) if m.type == "error" and "TUNNEL" not in m.text and "fonts" not in m.text else None)
-    p.goto("http://localhost:8790/index.html"); p.wait_for_selector("text=Dziś trening"); click(p, "button[data-a=intro-ok]")
+    p.goto("http://localhost:8790/index.html"); p.wait_for_selector("text=Dziś trening"); p.evaluate("() => { const b = document.querySelector('[data-a=intro-ok]'); if (b) b.click(); }"); p.evaluate("() => { window.Repsmith.S.settings.focus = false; }")  # 0.21: focus mode is the default; this test reads every card
     click(p, "button[data-a=nav][data-v=plans]"); click(p, "button[data-a=nav][data-v=planlib]"); click(p, "button[data-a=plib-goal][data-v=Peak]")
     click(p, "button[data-a=plib-open][data-v=PEAK-BENCH-12]"); click(p, "button[data-a=plib-use]")
     p.evaluate("() => { const S = window.Repsmith.S; S.maxes['bench-press'] = { kg: 120, at: Date.now() }; window.Repsmith.persist('maxes'); }")
@@ -28,17 +30,20 @@ try:
     cards = p.locator(".ex-card")
     ok(cards.count() == 5, f"5 cards: {cards.count()}")
     c1 = cards.nth(1)
-    ok("hantle" in c1.locator(".ex-sub").inner_text().lower(), "equipment line: " + c1.locator(".ex-sub").inner_text())
-    ok(c1.locator(".mtag").count() == 1, "muscle tag: " + c1.locator(".mtag").inner_text())
+    c1.locator("button[data-a=item-menu]").click(); p.wait_for_timeout(200)
+    eb = p.locator("#sheet .menu-sub").first.inner_text().lower()
+    ok("hantle" in eb, "0.21: equipment under ⋯ on the card: " + eb)
+    ok(eb.count("·") >= 1, "muscles and equipment in one line under ⋯: " + eb)
+    p.locator("#sheet button[data-a=sheet-close]").first.click(); p.wait_for_timeout(200)
     p.screenshot(path=f"{_OUT}/01-card.png")
     # history sheet
-    c1.locator("button[data-a=ex-hist]").click(); p.wait_for_timeout(200)
+    c1.locator("button[data-a=item-menu]").click(); p.wait_for_timeout(150); p.locator("#sheet button[data-v=hist]").click(); p.wait_for_timeout(200)
     sh = p.locator("#sheet").inner_text()
     ok("30 kg" in sh or "30×8" in sh.replace(" ", ""), "history lists the old sets: " + sh.replace("\n", " | ")[:200])
     ok("upadek" in sh and "drop" in sh, "history shows failure and drop marks")
     p.screenshot(path=f"{_OUT}/02-hist.png")
     click(p, "button[data-a=hist-progress]"); p.wait_for_timeout(200)
-    ok("Postęp" in p.locator("main").inner_text() or "POSTĘP" in p.locator("main").inner_text().upper(), "history opens progress")
+    ok(p.locator("main button[data-a=jr-tab][data-v=strength].on").count() == 1, "history opens progress (Dziennik, tab Siła)")
     p.evaluate("() => window.Repsmith.S.view") 
     click(p, "button[data-a=nav][data-v=workout]")
     p.wait_for_timeout(300)

@@ -20,7 +20,7 @@ const estMax = p => Math.max(...p.sessions.map(s => sessionMinutes(s.items)));
 const planById = id => DATA.plans.find(p => p.id === id) || null;
 
 /* ---------- selector (plans file 5.2, validated against the 240-row fixture) ---------- */
-function fits(p, d, cap) { return p.days <= d && cap >= p.reqCap && estMax(p) <= cap + TRIM_ALLOWANCE; }
+function fits(p, d, cap) { return !p.wave && p.days <= d && cap >= p.reqCap && estMax(p) <= cap + TRIM_ALLOWANCE; }
 function pick(goal, d, cap, below) {
   let c = DATA.plans.filter(p => p.goal === goal && fits(p, d, cap));
   if (below) c = c.filter(p => p.days < below.days || (p.days === below.days && estMax(p) < estMax(below)));
@@ -185,7 +185,7 @@ function factory(H) {
       const chosen = [order[0].i];
       for (const o of order.slice(1)) { if (chosen.length === 2) break; if (days.length >= 4 && Math.abs(o.i - chosen[0]) === 1) continue; chosen.push(o.i); }
       if (chosen.length < 2 && order[1]) chosen.push(order[1].i);
-      const trial = days.map((d, i) => (chosen.includes(i) ? { ...d, items: [...d.items, ...adapt(packItems(key, d, lag), a)] } : d));
+      const trial = days.map((d, i) => (chosen.includes(i) ? { ...d, items: [...d.items, ...adapt(packItems(key, d, lag), a).filter(p => !d.items.some(x => x.exId === p.exId))] } : d));
       const over = Object.values(tallyDays(trial, plan.perWeek).muscles).some(v => v > 20.01);
       if (over) addonInfo = { dropped: true, minutes: opts.addon };
       else { days = trial; addonInfo = { minutes: opts.addon, days: chosen }; }
@@ -204,8 +204,16 @@ function factory(H) {
       warmups: it.warmups || 0, rest: it.rest, method: it.method, kind: it.kind,
       backoffSets: it.backoffSets || 2, backoffReps: it.backoffReps || '', backoffPct: it.backoffPct || H.settings().backoffPct };
     if (it.cue) o.cue = it.cue;
+    if (it.group) o.group = it.group;
     if (it.pack) o.pack = true;
     if (it.pct) { o.pct = it.pct; o.rpe = null; o.rpeMax = null; }
+    // wave plans (percent of the plan's wave base, see wave())
+    if (it.wv) o.wv = it.wv.slice();
+    if (it.wvBo) o.wvBo = it.wvBo.slice();
+    if (it.amrap) o.amrap = true;
+    if (it.boRpe != null) { o.boRpe = it.boRpe; o.boRpeMax = it.boRpeMax ?? it.boRpe; }
+    if (it.noprog) o.noprog = true;
+    if (it.single) o.single = true;
     if (it.wk) o.wk = JSON.parse(JSON.stringify(it.wk));
     return o;
   }
@@ -251,7 +259,7 @@ function factory(H) {
     if (sig) { const same = list.filter(x => x.it.sig === sig); if (same.length) return same; }
     return list;
   }
-  const doneWork = it => it.sets.filter(x => x.done && x.kind !== 'warmup' && x.kind !== 'calib' && x.side !== 'R');
+  const doneWork = it => it.sets.filter(x => x.done && x.kind !== 'warmup' && x.kind !== 'calib' && !x.drop && x.side !== 'R');
   const w = x => H.num(x.weight);
   const rpeOf = (x, dflt) => { const q = H.normRpe(x.rpe); return q == null ? dflt : q; };
 
@@ -291,6 +299,26 @@ function factory(H) {
       if (l) return res(l, 'fixed', { rpe: target });
     }
     const last = hist[0] && hist[0].it;
+    // 0.20: double progression with its own range and RPE per set: every set keeps its own load and moves up on its own
+    if (method === 'H1' && Array.isArray(item.perSet) && item.perSet.length) {
+      const log = (EX(item.exId) || {}).logging;
+      const prev = last ? doneWork(last) : [];
+      const loads = [], reps = []; let up = 0, seen = 0;
+      item.perSet.forEach((p, k) => {
+        const rk = range(p.reps); const x = prev[k]; const L = x ? w(x) : null;
+        if (!rk) { loads.push(null); reps.push(null); return; }
+        if (!x || (L == null && log !== 'BWX')) {   // no result for this set yet: estimate from e1RM when the set has an RPE
+          const e = !x && p.rpe != null ? fromE1(item.exId, rk.lo, +p.rpe, before) : null; loads.push(e); reps.push(null); return;
+        }
+        seen++;
+        const n = H.num(x.reps) || 0, q = H.normRpe(x.rpe), cap = p.rpeMax != null ? +p.rpeMax : p.rpe != null ? +p.rpe : null;
+        if (n >= rk.hi && (q == null || cap == null || q <= cap)) { up++; loads.push(res((L || 0) + step, 'up', {}, null, true, L || 0).load); reps.push(rk.lo); }
+        else { loads.push(res(L, 'reps', {}, null, true).load); reps.push(Math.min(rk.hi, Math.max(rk.lo, n + 1))); }
+      });
+      const first = loads.find(v => v != null) ?? null;
+      if (!seen) return { load: first, loads: first != null ? loads : null, why: first != null ? 'e1rm' : 'first', d: { rpe: item.perSet[0].rpe }, reps: null, method };
+      return { load: first, loads, reps, why: up ? 'psUp' : 'psReps', d: { up, n: item.perSet.length, step }, method };
+    }
     if (!last) { const l = target ? fromE1(item.exId, r.lo, target, before) : null; return res(l, l ? 'e1rm' : 'first', { rpe: target }); }
     const work = doneWork(last);
     // AMRAP: minimum N reps; keep the load, the lifter changes it
@@ -382,7 +410,7 @@ function factory(H) {
     const e = EX(it.exId); if (!e || (e.logging !== 'W' && e.logging !== 'BWX')) return null;
     let best = null;
     for (const x of it.sets) {
-      if (!x.done || x.kind === 'warmup' || x.pend) continue;
+      if (!x.done || x.kind === 'warmup' || x.drop || x.pend) continue;
       const load = H.loadOf(e, x, H.sessionBw(s)); const reps = H.num(x.reps);
       if (!(load > 0 && reps > 0)) continue;
       const v = H.e1rm(load, reps, x.rpe); if (v && (!best || v > best)) best = v;
@@ -470,7 +498,8 @@ function factory(H) {
     let week, len, weeksTotal, finished = false, done = 0;
     if (fixed) {
       const per = Math.max(1, tpl.perWeek || (tpl.days || []).length || 1);
-      done = H.sessions().filter(s => s.templateId === tpl.id && s.startedAt >= c.start && s.startedAt < at).length;
+      done = H.sessions().filter(s => s.templateId === tpl.id && s.startedAt >= c.start && s.startedAt < at).length
+        + (tpl.skips || []).filter(k => k.at >= c.start && k.at < at).length; // skipped planned workouts count as used slots
       const raw = Math.floor(done / per) + 1 + c.shift;
       week = Math.max(1, raw);
       if (week > c.weeks) { finished = true; week = c.weeks; }
@@ -489,7 +518,7 @@ function factory(H) {
     return { type, week, len, deload, early, cut, loadCut, ramp, weeksTotal, fixed, weeks: fixed ? c.weeks : null, finished, done, cycle: c };
   }
   /* template item as it runs in a given week of a fixed plan */
-  const WK_KEYS = ['sets', 'reps', 'pct', 'rpe', 'rpeMax', 'backoffSets', 'backoffReps', 'cue', 'test'];
+  const WK_KEYS = ['sets', 'reps', 'pct', 'rpe', 'rpeMax', 'backoffSets', 'backoffReps', 'backoffPct', 'cue', 'test', 'wv', 'wvBo', 'boRpe', 'boRpeMax'];
   function weekItem(it, week) {
     const o = week && it.wk && it.wk[week];
     if (!o) return it;
@@ -500,7 +529,53 @@ function factory(H) {
     return out;
   }
 
-  return { cycleOf, isDeloadWeek, weekItem, DATA, derive, pick, planById, estMax, sessionMinutes, nsets, buildTemplate, tallyDays, lagging, suggest, methodOf, kindOf, range,
+  /* ---------- wave plans (Bench Priority): loads are a percentage range of the plan's wave base (WB), not of a 1RM ----------
+     WB is a cautious number chosen for the plan. It is NOT a record and not the latest e1RM. Kilograms are rounded to the nearest plate step. */
+  const WAVE_AMRAP = 82.5;
+  /* it: week item with wv [lo, hi] (and wvBo for the back-off sets), w: { wb, amrapPct }. null when the item has no wave loads or WB is unknown */
+  function wave(it, w) {
+    if (!it || !it.wv || !w || !(w.wb > 0)) return null;
+    const k = p => rnd(it.exId, w.wb * p / 100);
+    const am = !!it.amrap || /\+$/.test(String(it.reps || ''));
+    const [a, b] = am ? [w.amrapPct || WAVE_AMRAP, w.amrapPct || WAVE_AMRAP] : it.wv;
+    const out = { lo: k(a), hi: k(Math.max(a, b)), pLo: a, pHi: Math.max(a, b), wb: w.wb, amrap: am };
+    if (it.wvBo) out.bo = { lo: k(it.wvBo[0]), hi: k(Math.max(...it.wvBo)), pLo: it.wvBo[0], pHi: Math.max(...it.wvBo) };
+    return out;
+  }
+  const floorTo = (v, step) => Math.floor(v / step + 1e-9) * step;
+  /* wave base from what the lifter gives: a made competition 1RM (rounded down) or an e1RM (x 0.975, rounded down; a hypothesis of the program) */
+  function waveBase(kind, kg, step = 2.5) {
+    const v = +kg; if (!(v > 0)) return null;
+    return Math.round((kind === 'e1rm' ? floorTo(v * 0.975, step) : floorTo(v, step)) * 100) / 100;
+  }
+  /* what to do with the base after week 4 (rules 1-6 of the program, all of them hypotheses to check in practice).
+     cur / prev: control set { kg, reps, rpe, e1, weaker? } or null; single: Monday of week 3 { kg, plannedKg, rpe, targetRpe } or null;
+     comparable: false when the lifter says the grip, pause or health made the control set not comparable. Never lowers the base by itself. */
+  function nextBase({ wb, step = 2.5, cur, prev, single, comparable = true }) {
+    const hold = (rule, why, d = {}) => ({ wb, rule, why, up: false, weaker: false, d });
+    if (!cur || !(cur.kg > 0) || !(cur.reps >= 0) || comparable === false) return hold(1, 'undecided');
+    if (!prev || !(prev.kg > 0)) return hold(3, 'first');
+    const singleKnown = single && single.kg > 0 && single.rpe != null && single.targetRpe != null;
+    const singleOk = !!singleKnown && single.kg >= single.plannedKg && single.rpe <= single.targetRpe + 0.5;
+    const e1 = x => x.e1 || null;
+    const thr = cur.kg / 30;
+    const same = cur.kg === prev.kg && (cur.rpe ?? 9) === (prev.rpe ?? 9);
+    const better = same ? cur.reps >= prev.reps + 1 : !!(e1(cur) && e1(prev) && e1(cur) - e1(prev) >= thr - 1e-9);
+    const worse = same ? cur.reps < prev.reps : !!(e1(cur) && e1(prev) && e1(prev) - e1(cur) >= thr - 1e-9);
+    if (better && singleOk) return { wb: Math.round((wb + step) * 100) / 100, rule: 2, why: 'up', up: true, weaker: false, d: { step } };
+    if (better && !singleKnown) return hold(1, 'undecided');
+    if (worse) return { ...hold(prev.weaker || !singleOk ? 6 : 5, prev.weaker || !singleOk ? 'weakBoth' : 'weak', { twice: !!prev.weaker }), weaker: true };
+    return hold(4, better ? 'singleLow' : 'small');
+  }
+  /* the control set (4-7 reps is the target): a hint to move its weight in the next wave, in steps of 2.5 percentage points */
+  function amrapHint(reps, pct = WAVE_AMRAP) {
+    if (!(reps >= 0)) return null;
+    if (reps > 7) return { pct: Math.round((pct + 2.5) * 10) / 10, dir: 'up' };
+    if (reps < 4) return { pct: Math.round((pct - 2.5) * 10) / 10, dir: 'down' };
+    return null;
+  }
+
+  return { wave, waveBase, nextBase, amrapHint, WAVE_AMRAP, cycleOf, isDeloadWeek, weekItem, DATA, derive, pick, planById, estMax, sessionMinutes, nsets, buildTemplate, tallyDays, lagging, suggest, methodOf, kindOf, range,
     windowVolume, zone, evaluate, blockInfo, stepFor, history, isHard, adapt };
 }
 
