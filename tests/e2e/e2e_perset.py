@@ -105,7 +105,7 @@ try:
     p.locator("button[data-a=start-day]").first.click(); p.wait_for_timeout(500)
     sets = p.evaluate("() => window.Repsmith.S.active.items.find(i => i.exId === 'cable-curl').sets.map(s => [s.kind, s.target.reps, s.target.rpe])")
     ok(sets == [["work", "6-9", 10], ["work", "10-12", 9], ["work", "15-20", 8]], "workout: three sets with their own range and RPE", str(sets))
-    ok("cel 6-9 @10, potem 10-12 @9, 15-20 @8" in p.locator("main").inner_text(), "the goal line shows the targets per set")
+    ok("cel 6-9 · RPE 10, potem 10-12 · RPE 9, 15-20 · RPE 8" in p.locator("main").inner_text(), "the goal line shows the targets per set")
     p.evaluate("""() => { const a = window.Repsmith.S.active; const W = { 'cable-curl': [[40, 9, 10], [35, 11, 9], [25, 20, 8]] };
       a.items.forEach(it => it.sets.forEach((s, k) => { const v = (W[it.exId] || [])[k] || [50, 7, 10]; s.weight = String(v[0]); s.reps = String(v[1]); s.rpe = String(v[2]); s.done = true; }));
       window.Repsmith.persist('active'); window.Repsmith.render(); }""")
@@ -118,7 +118,7 @@ try:
     ph = [x.strip() for x in p.locator(f"button.fv[data-k=weight][data-i='{sug['id']}']").all_inner_texts()]
     ok(ph[:3] == ["42,5", "35", "27,5"], "each set row shows its own suggested load", str(ph))
     ok("Dziś 42,5 / 35 / 27,5 kg × 6/12/15" in p.locator("main").inner_text(), "the goal line lists every set")
-    p.locator(f"button[data-a=ex-info]").nth(1).click(); p.wait_for_timeout(200)
+    p.locator(f"button.icon-btn[data-a=ex-info]").nth(1).click(); p.wait_for_timeout(200)
     ok("więcej kg w 2 z 3" in p.locator("#sheet").inner_text(), "the reason is under (i)")
     p.locator("#sheet button[data-a=sheet-close]").first.click(); p.wait_for_timeout(200)
     p.locator(f"button.fv[data-k=weight][data-i='{sug['id']}']").first.click(); p.wait_for_timeout(200)

@@ -1,4 +1,4 @@
-# Repsmith v0.21.2
+# Repsmith v0.23.0
 
 Autor: Adrian Drożdżyński
 
@@ -52,6 +52,17 @@ Od v0.11.1 obie aplikacje wdrażają Smith Design System v1 (`smith-design-syste
 
 
 Od v0.11.0 Repsmith jest w jednej rodzinie z Runsmith: ten sam kafel ikony i grubość linii, karty, sprężyste animacje i jasny lub ciemny motyw zgodnie z telefonem. Od v0.19.0 ma własny system: Barlow (pliki w `fonts/`, bez sieci), akcent oliwkowy.
+
+## Zmiany w v0.23.0
+
+Przebudowa po audycie UI (zasady ruchu Emila Kowalskiego + skill Impeccable).
+
+- Ruch: jedna warstwa animacji z tokenami (ease-out, krzywa szuflady, 160-300 ms), tylko transform i opacity. Wciśnięcie przycisku to skala 0,97. Arkusze mają animację zamknięcia. Pasek postępu, przerwy i kreatora rośnie przez scaleX zamiast width. Klawiatura reaguje na pointerdown, a klawisz nie przerysowuje całego ekranu. Przy „ogranicz ruch” zostają same przejścia przezroczystości.
+- Trening: rozgrzewka R1, R2, serie robocze od 1, licznik liczy tylko serie robocze. Na górze „Przerwa 3:30” jako przycisk, ikona talerzy, „Zakończ”, pod spodem pasek postępu z czasem i „X z Y serii”. Bieżąca seria to jasne tło, zrobiona seria ma kolor „gotowe”, zaznaczenie pola jest jedno w całej aplikacji. Brak wartości to „–”, nie 0. Bez poprzedniego wyniku kolumna nazywa się „#”. Linia celu pisze „RPE 8” zamiast „@8”.
+- Bezpieczeństwo danych: pusta seria po kliknięciu kółka otwiera klawiaturę zamiast zapisać pustą serię. Podwójne kliknięcie nie cofa serii. Literówka typu 1002,5 kg albo 100 powtórzeń pyta raz przed zapisem. Cofnięcie serii zatrzymuje przerwę, którą uruchomiła. Na końcu treningu ostrzeżenie o wpisanych, ale niezaliczonych seriach, a trening bez żadnej serii nie zapisze się przez pomyłkę. Trudność jest wstępnie wypełniona ze średniego RPE.
+- Podsumowanie: przy każdym ćwiczeniu najlepsza seria porównana z poprzednim razem.
+- Przerwa: większy licznik nad przyciskiem dolnym, toast zawsze nad dolnymi przyciskami.
+- Wygląd: minimalny rozmiar tekstu 12 px, nagłówki sekcji jako h2, plany pogrupowane według celu, licencje zwinięte w Ustawieniach, mapa ciała w bibliotece domyślnie wyłączona, pusty stan w Sile, czytelniejsze błędy importu i udostępniania.
 
 ## Zmiany w v0.21.2
 
