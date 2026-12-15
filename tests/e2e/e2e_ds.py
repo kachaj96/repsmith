@@ -54,7 +54,7 @@ try:
       a = p.evaluate(ACCENT)
       ok(len(a) <= 3, f"[{scheme}] workout: accent on at most 3 things ({a})")
       ok(p.evaluate("() => getComputedStyle(document.querySelector('.ex-card')).boxShadow === 'none' && getComputedStyle(document.querySelector('.ex-card')).backgroundColor !== 'rgba(0, 0, 0, 0)'"), f"[{scheme}] 0.21: the open exercise is a flat card (surface, no shadow)")
-      ok(p.evaluate("() => { const c = document.querySelector('.set.done .check'); return getComputedStyle(c, '::before').backgroundColor === getComputedStyle(document.body).color; }"), f"[{scheme}] a done set has a neutral check (text colour, not the accent)")
+      ok(p.evaluate("() => { const c = document.querySelector('.set.done .check'); const ok = getComputedStyle(document.body).getPropertyValue('--ok').trim(); const t = document.createElement('i'); t.style.color = ok; document.body.append(t); const want = getComputedStyle(t).color; t.remove(); return getComputedStyle(c, '::before').backgroundColor === want; }"), f"[{scheme}] 0.23: a done set has the done colour (--ok), not the accent")
       # the note label is shown in full
       lbl = p.locator(".fold.note-d .lbl").first
       ok(lbl.inner_text() == "Notatka" and p.evaluate("e => e.scrollWidth <= e.clientWidth + 0.5", lbl.element_handle()), f"[{scheme}] 'Notatka' is not clipped in the workout")

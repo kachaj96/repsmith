@@ -246,7 +246,7 @@ h2 { font-family: var(--display); font-weight: 700; text-transform: uppercase; f
 .timer .btns { display: flex; gap: 6px; }
 .timer .btns .btn { min-height: 44px; padding: 0 10px; font-size: 14px; border-radius: 12px; }
 .bar { margin-top: 10px; height: 4px; border-radius: 2px; background: var(--field); overflow: hidden; }
-.bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width 1s linear; }
+.bar > i { display: block; height: 100%; background: var(--accent); }
 
 .workout-foot { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
 
@@ -283,7 +283,6 @@ h2 { font-family: var(--display); font-weight: 700; text-transform: uppercase; f
   h1 { font-size: 40px; }
   .set-head, .set { grid-template-columns: 54px minmax(50px, 1.15fr) minmax(58px, 1.25fr) minmax(36px, .8fr) minmax(34px, .75fr) 44px; column-gap: 4px; }
 }
-@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -356,26 +355,7 @@ table.rpe td { background: color-mix(in srgb, var(--accent) calc(var(--h) * 38%)
 .filter-meta { display: flex; align-items: center; justify-content: space-between; min-height: 32px; font-size: 14px; color: var(--muted); }
 .filter-meta .btn { min-height: 32px; padding: 0 4px; font-size: 14px; }
 
-/* motion: one-shot, only where something happens; off for reduced-motion users */
-@media (prefers-reduced-motion: no-preference) {
-  .screen.enter { animation: rs-fade-up .22s ease-out; }
-  .scrim.enter { animation: rs-fade .18s ease-out; }
-  .scrim.enter .sheet { animation: rs-sheet .26s cubic-bezier(.2, .8, .2, 1); }
-  .set.just .check { animation: rs-pop .32s cubic-bezier(.3, 1.6, .5, 1); }
-  .set.just-pr .pr-badge { animation: rs-glow 1.1s ease-out; }
-  .toast.show { animation: rs-toast .22s ease-out; }
-  .btn:active, .chip:active, .check:active, .rpe-opt:active, .list-btn:active { transform: scale(.97); }
-  .btn, .chip, .check, .rpe-opt { transition: transform .08s ease-out, background-color .15s ease-out; }
-  .vol-row .vb i { animation: rs-grow .5s ease-out; transform-origin: left; }
-  #timer .timer-inner { animation: rs-sheet .22s ease-out; }
-}
-@keyframes rs-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes rs-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes rs-sheet { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
-@keyframes rs-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
-@keyframes rs-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 90%, transparent); } 100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent); } }
-@keyframes rs-toast { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
-@keyframes rs-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* motion: all of it lives in one block at the end of this file (0.23) */
 
 /* body map */
 .bodymap { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; }
@@ -411,7 +391,7 @@ table.rpe td { background: color-mix(in srgb, var(--accent) calc(var(--h) * 38%)
 .flag { background: var(--surface); border-left: 3px solid var(--muted); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
 .flag.f-readiness, .flag.f-junk { border-left-color: var(--muted); }
 .wbar { height: 6px; border-radius: 3px; background: var(--field); overflow: hidden; }
-.wbar i { display: block; height: 100%; background: var(--accent); transition: width .25s ease-out; }
+.wbar i { display: block; height: 100%; background: var(--accent); }
 .opts { display: flex; flex-direction: column; gap: 10px; }
 .opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 12px 16px; text-align: left;
   border-radius: var(--r); border: 1.5px solid var(--line); background: var(--surface); font-size: 17px; }
@@ -582,15 +562,6 @@ button.linkish.mute { color: var(--muted); }
 .tally .new { stroke: var(--accent); opacity: 1; }
 .rd-big { font-family: var(--display); font-weight: 700; font-size: 56px; line-height: 1; }
 .sec-note { color: var(--muted); font-size: 14px; }
-@media (prefers-reduced-motion: no-preference) {
-  .progress span.on { animation: rs-grow .5s ease-out; transform-origin: left; }
-  .pr-card.pop { animation: rs-pop .4s cubic-bezier(.3, 1.4, .5, 1); }
-  .done-hero .big { animation: rs-pop .5s cubic-bezier(.3, 1.4, .5, 1); }
-  .tally .m { stroke-dasharray: 60; stroke-dashoffset: 60; animation: rs-draw .35s ease-out forwards; animation-delay: calc(var(--i, 0) * .12s + .25s); }
-  .tally .sl { stroke-dasharray: 80; stroke-dashoffset: 80; animation: rs-draw .4s ease-out forwards; animation-delay: calc(var(--i, 0) * .12s + .25s); }
-  body.calm .pr-card, body.calm .done-hero .big, body.calm .tally .m, body.calm .tally .sl { animation: none; stroke-dashoffset: 0; }
-}
-@keyframes rs-draw { to { stroke-dashoffset: 0; } }
 
 /* v0.10.4: card meta, set menu */
 .mtag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 1px 8px; margin-left: 6px; text-transform: none; letter-spacing: 0; vertical-align: 1px; }
@@ -665,18 +636,6 @@ input, select, textarea { border-radius: 12px; }
 .sheet { background: var(--bg); border-top: 0; border-radius: 28px 28px 0 0; }
 .toast { border-radius: 14px; }
 
-/* motion: springs instead of plain ease, still off with reduced motion */
-@media (prefers-reduced-motion: no-preference) {
-  .screen.enter { animation: rs-fade-up .42s var(--spring); }
-  .scrim.enter .sheet { animation: rs-sheet .45s var(--spring); }
-  .set.just .check { animation: rs-pop .5s var(--bouncy); }
-  #timer .timer-inner { animation: rs-sheet .45s var(--spring); }
-  .btn, .chip, .check, .rpe-opt { transition: transform .3s var(--spring), background-color .2s ease, color .2s ease; }
-  .btn:active, .chip:active, .check:active, .rpe-opt:active, .list-btn:active { transform: scale(.97); transition-duration: .1s; }
-  .disc > summary::after { transition: transform .4s var(--spring); }
-  .progress span.on { animation: rs-grow .6s var(--spring); }
-}
-@keyframes rs-fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 .savebar { position: fixed; top: calc(8px + var(--sat)); left: 8px; right: 8px; z-index: 70; max-width: 544px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1.5px solid var(--error); border-radius: var(--r); padding: 10px 12px; font-size: 14px; box-shadow: var(--shadow); }
 input, select, textarea { border-color: var(--edge); }
@@ -700,9 +659,6 @@ h1 { font-size: 34px; }
 .brand { font-size: 20px; gap: 10px; }
 .brand svg { width: 28px; height: 28px; }
 .btn.primary { min-height: 52px; }
-@media (prefers-reduced-motion: no-preference) {
-  .btn:active, .chip:active, .check:active, .rpe-opt:active, .list-btn:active { transform: scale(.985); }
-}
 .btn:disabled { opacity: 1; background: var(--field); color: var(--muted); border-color: transparent; }
 input, select, textarea { border-radius: var(--smith-radius-control); }
 .chip { border-radius: var(--smith-radius-pill); }
@@ -888,7 +844,7 @@ body.con-open #timer { display: none; }
 .wk-sub { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 2px 0; font-size: 13px; color: var(--muted); }
 .wk-name { background: none; border: 0; padding: 0; min-height: 32px; font: inherit; font-weight: 600; color: var(--text); text-align: left; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wk-prog { height: 4px; border-radius: 2px; background: var(--field); overflow: hidden; margin: 0 2px 4px; }
-.wk-prog i { display: block; height: 100%; background: var(--accent); transition: width .3s ease; }
+.wk-prog i { display: block; height: 100%; background: var(--accent); }
 
 .ex-card { padding: 10px 12px 6px; gap: 6px; }
 .ex-head { align-items: center; gap: 10px; }
@@ -938,9 +894,7 @@ button.ex-name { min-height: 26px; padding: 0; }
 .danger-t { color: var(--error); }
 
 /* console: docked to the bottom, above the system navigation */
-.con { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-width: 560px; margin: 0 auto; background: var(--surface); border-radius: 22px 22px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.28); padding: 6px 12px calc(10px + var(--sab)); display: flex; flex-direction: column; gap: 8px; animation: con-in .22s var(--spring, ease-out); }
-@keyframes con-in { from { transform: translateY(24px); opacity: .4; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .con { animation: none; } }
+.con { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-width: 560px; margin: 0 auto; background: var(--surface); border-radius: 22px 22px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.28); padding: 6px 12px calc(10px + var(--sab)); display: flex; flex-direction: column; gap: 8px; }
 .con-ctx { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 40px; }
 .con-ctx .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 .con-ctx b { color: var(--text); }
@@ -1088,7 +1042,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--text); }
 .pr-badge { background: var(--pr); color: var(--bg); border-radius: 4px; font-size: var(--t-cap); font-weight: 700; letter-spacing: .06em; padding: 1px 4px; }
 .pr-card { background: color-mix(in srgb, var(--pr) 14%, var(--surface)); }
 .pr-card b, .done-hero .big.pr { color: var(--pr); }
-@keyframes rs-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pr) 90%, transparent); } 100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--pr) 0%, transparent); } }
 
 /* ---------- workout ---------- */
 .screen.workout { padding-left: 16px; padding-right: 16px; gap: 8px; }
@@ -1207,9 +1160,6 @@ button.ct.tab .mid { display: flex; flex-direction: column; align-items: center;
 .con-vals .ct { min-width: 0; }
 @media (max-width: 360px) { .ct { grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); } .ct .mid b { font-size: var(--t-title); } .ct.on .mid b { font-size: var(--t-title); } }
 .nav button.on { background: var(--field); }
-/* 0.19.1: the console slides in once, when it opens; key presses re-render it without the animation */
-.con { animation: none; }
-@media (prefers-reduced-motion: no-preference) { .con.enter { animation: con-in .22s var(--spring, ease-out); } }
 
 /* 0.20: per-set targets in the plan item sheet (double progression) */
 .ps-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
@@ -1281,9 +1231,7 @@ button.linkish { color: var(--text); }
 .sets .set .kind-btn .kl::after { content: none; }
 .sets .set-head span:first-child { white-space: nowrap; }
 .sets .set .fv.on { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 2px var(--text); }
-.sets .set .fv .caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -.15em; background: var(--text); animation: caret 1s steps(1) infinite; }
-@keyframes caret { 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .sets .set .fv .caret { animation: none; } }
+.sets .set .fv .caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -.15em; background: var(--text); }
 .con-ctx { font-size: var(--t-body, 15px); }
 .con-ctx .grow { color: var(--text); }
 .con-pad { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 56px; gap: 8px; }
@@ -1304,3 +1252,150 @@ button.linkish { color: var(--text); }
 .sets .set.edit .kind-btn { background: none; }
 .sets .set.edit { box-shadow: inset 0 0 0 2px var(--text); border-radius: var(--r-in); }
 .wk-bar .tool { min-height: 48px; }
+
+/* ==========================================================================
+   0.23: UI audit (Emil Kowalski motion skills + Impeccable critique/audit).
+   One motion layer, one selection style, nothing docked covers anything else.
+   ========================================================================== */
+:root {
+  --ease-out: cubic-bezier(.23, 1, .32, 1);      /* strong ease-out: enter, press, state */
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);   /* iOS-like sheet and dock curve */
+  --d-press: 160ms; --d-state: 200ms; --d-sheet: 320ms; --d-out: 180ms;
+}
+/* touch: no double-tap zoom on controls (fast keypad / +15 s / tick taps on iPhone), no long-press text selection on them */
+button, a, input, select, label, summary, [data-a] { touch-action: manipulation; }
+button, .chip, .tool { -webkit-user-select: none; user-select: none; }
+html, body { overscroll-behavior-y: none; }
+.sheet { overscroll-behavior: contain; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+
+/* selection: one style for "selected / current" (soft accent), green for "done", filled accent only for the main action */
+.chip.on, .seg button.on, .chips.seg1 .chip.on, .diff button.on, .con-grid button.on, .con-chips button.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent); }
+.con-grid button.on small { color: var(--accent); opacity: .85; }
+.opt.on, .info.sel, .sub-opt.sel, .cal-c.sel, .rpe-opt.on { outline-color: var(--accent); border-color: var(--accent); }
+.ct.on, button.ct.rp.on, .sets .set .fv.on { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.tag.p { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+.con-pad button.next { background: var(--accent); color: var(--on-accent); }
+.sets .set.done .check::before { background: var(--ok); border-color: var(--ok); }
+.sets .set .check { color: var(--surface); }
+.week-line .dots { display: none; }
+
+/* the current set: a soft tint instead of a heavy black ring; the field being typed gets the accent ring */
+.set.cur:not(.done), .sets .set.cur:not(.done), .sets .set.edit { box-shadow: none; background: color-mix(in srgb, var(--accent-soft) 75%, var(--surface)); border-radius: var(--r-in); }
+/* done and warm-up rows keep the same type size (no jump on tick), they only change colour */
+.sets .set.warm .fv { font-size: var(--t-body); color: var(--muted); }
+.sets .set.done .fv { font-size: var(--t-body); }
+/* no previous result yet: a narrow number column, the values get the room */
+.sets.noprev .set-head, .sets.noprev .set { grid-template-columns: var(--tap) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) var(--tap); }
+/* superset: a full outline instead of a stripe down one side */
+.screen.workout .ex-card.grp:not(.col) { border-left: 0; box-shadow: inset 0 0 0 1.5px var(--line); }
+.ex-card.grp { box-shadow: none; }
+button.ex-name { min-height: var(--tap); background: none; border: 0; color: var(--text); text-align: left; cursor: pointer; }
+
+/* workout header: back, rest, plates, Finish. The clock and the count sit on the progress line under it */
+.wk-bar .grow { flex: 1; min-width: 0; }
+.wk-bar .tool.rest { flex-direction: column; gap: 2px; padding: 0 12px; min-width: 64px; }
+.wk-bar .tool.rest .tl { font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1; }
+.wk-bar .tool.rest b { font-size: 16px; }
+.wk-bar .tool.ic { width: var(--tap); min-width: var(--tap); padding: 0; justify-content: center; }
+.wk-bar .fin { flex: none; background: var(--field); color: var(--text); padding: 0 16px; min-width: 96px; }
+.wk-progline { display: flex; align-items: center; gap: 12px; margin: 4px 0 4px; }
+.wk-progline .wk-prog { flex: 1; margin: 0; height: 4px; }
+.wk-progline .num { font-size: var(--t-meta); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wk-progline .num .clock { color: var(--text); font-weight: 700; }
+.wk-prog i, .bar > i, .wbar i { width: 100%; transform-origin: left center; }
+.wk-prog i, .wbar i, .bar > i { background: var(--accent); }
+
+/* toast: full width, placed above whatever is docked (JS sets bottom) */
+.toast { left: 16px; right: 16px; transform: none; max-width: 528px; margin: 0 auto; justify-content: space-between; }
+
+/* rest timer: the number you watch from the bench; sits above the log button instead of on it */
+body.wk-dock .timer { bottom: calc(84px + var(--sab)); padding-bottom: 0; }
+.screen.workout { padding-bottom: calc(120px + var(--sab)); }
+body.timer-on .screen.workout:not(.con-on) { padding-bottom: calc(260px + var(--sab)); }
+.timer-inner { padding: 14px 16px 16px; }
+.timer .big { font-size: 56px; line-height: 1; letter-spacing: -.02em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.timer .btns { gap: 8px; }
+.timer .btns .btn { min-height: var(--tap); padding: 0 12px; font-size: var(--t-body); background: var(--field); border: 0; border-radius: var(--r-in); }
+.bar { height: 6px; border-radius: 3px; margin-top: 12px; }
+@media (max-width: 370px) { .timer .big { font-size: 44px; } .timer .btns { gap: 6px; } .timer .btns .btn { padding: 0 8px; font-size: var(--t-meta); } }
+
+/* type floor: nothing under 12 px, less tracked caps */
+.nav button { font-size: 12px; }
+.sets .set-head { font-size: 12px; letter-spacing: .02em; }
+.next-card .eyebrow { font-size: 12px; letter-spacing: .02em; }
+.bodymap .bm-lbl { font-size: 24px; letter-spacing: .04em; }
+h2.h3, .info h2.h3 { font-size: var(--t-body); line-height: 1.2; font-weight: 700; letter-spacing: 0; margin: 0; }
+.grp-h { font-size: var(--t-meta); font-weight: 700; color: var(--muted); margin: 8px 0 -4px; letter-spacing: 0; }
+
+/* disclosure rows: the chevron always at the right edge */
+.disc > summary > span:first-child { flex: 1; min-width: 0; }
+.btn.small.other-day { background: var(--field); border-color: transparent; }
+
+/* volume per muscle: names wrap instead of being cut */
+.vol-row .vm { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; overflow-wrap: anywhere; }
+/* plan preview: air between exercise lines */
+.pd-row { padding: 8px 0; min-height: 0; align-items: flex-start; }
+/* scrolling chip rows show that they scroll */
+.chips { padding-right: 24px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+
+/* finish sheet and done screen */
+.warnbox { background: var(--warn-soft); color: var(--text); border-radius: var(--r-in); padding: 12px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: var(--t-meta); }
+.done-cmp { padding: 4px 16px; }
+.dc-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.dc-row:last-child { border-bottom: 0; }
+.dc-row .nm { font-weight: 700; min-width: 0; }
+.dc-row .v { display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dc-row .v small { font-size: var(--t-meta); color: var(--muted); }
+details.lic summary { cursor: pointer; font-size: var(--t-meta); color: var(--muted); min-height: 32px; display: inline-flex; align-items: center; }
+
+/* closing sheet: an inert copy slides down while the app is already usable */
+.scrim-out { position: fixed; inset: 0; z-index: 39; display: flex; align-items: flex-end; justify-content: center; background: var(--scrim); pointer-events: none; }
+.sheet-out { width: 100%; max-width: 560px; max-height: calc(100dvh - var(--sat) - 12px); overflow: hidden; background: var(--bg); border-radius: var(--r-out, 24px) var(--r-out, 24px) 0 0; box-shadow: var(--sh-lg); padding: 16px 16px calc(24px + var(--sab)); display: flex; flex-direction: column; gap: 12px; }
+
+/* ---------- motion: the only animation rules in the app ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .screen.enter { animation: rs-in var(--d-state) var(--ease-out); }
+  .scrim.enter { animation: rs-fade var(--d-state) var(--ease-out); }
+  .scrim.enter .sheet { animation: rs-up var(--d-sheet) var(--ease-drawer); }
+  .scrim-out { animation: rs-fade-out var(--d-out) var(--ease-out) forwards; }
+  .scrim-out .sheet-out { animation: rs-down var(--d-out) var(--ease-out) forwards; }
+  .con.enter, #timer .timer-inner { animation: rs-up-s 280ms var(--ease-drawer); }
+  .toast.show { animation: rs-toast var(--d-state) var(--ease-out); }
+  .set.just .check { animation: rs-tick var(--d-state) var(--ease-out); }
+  .set.just-pr .pr-badge { animation: rs-glow .9s var(--ease-out); }
+  .pr-card.pop { animation: rs-tick 240ms var(--ease-out); }
+  .done-hero .big { animation: rs-in 300ms var(--ease-out); }
+  .progress span.on, .vol-row .vb i:not(.mk) { animation: rs-grow 400ms var(--ease-out); transform-origin: left center; }
+  .tally .m { stroke-dasharray: 60; stroke-dashoffset: 60; animation: rs-draw .35s var(--ease-out) forwards; animation-delay: calc(var(--i, 0) * 80ms + 200ms); }
+  .tally .sl { stroke-dasharray: 80; stroke-dashoffset: 80; animation: rs-draw .4s var(--ease-out) forwards; animation-delay: calc(var(--i, 0) * 80ms + 200ms); }
+  .sets .set .fv .caret { animation: caret 1s steps(1) infinite; }
+  .wk-prog i, .wbar i { transition: transform 250ms var(--ease-out); }
+  .bar > i { transition: transform 250ms linear; }
+  /* press: quick and small, from the finger down */
+  .btn, .chip, .check, .rpe-opt, .list-btn, .tool, .fv, .con-pad button, .con-grid button, .diff button, .opt, .sub-opt, .td-row, .ex-mini { transition: transform var(--d-press) var(--ease-out), background-color var(--d-state) ease, color var(--d-state) ease, box-shadow var(--d-state) ease; }
+  .btn:active, .chip:active, .check:active, .rpe-opt:active, .list-btn:active, .tool:active, .fv:active, .con-pad button:active, .con-grid button:active, .diff button:active, .opt:active, .sub-opt:active, .td-row:active, .ex-mini:active { transform: scale(.97); transition-duration: 80ms; }
+  .disc > summary::after { transition: transform var(--d-state) var(--ease-out); }
+  body.calm .pr-card, body.calm .done-hero .big, body.calm .tally .m, body.calm .tally .sl { animation: none; stroke-dashoffset: 0; }
+}
+/* reduced motion: no movement, but state changes still fade and presses still answer */
+@media (prefers-reduced-motion: reduce) {
+  .screen.enter, .scrim.enter, .scrim.enter .sheet, .con.enter, #timer .timer-inner, .toast.show { animation: rs-fade 150ms ease; }
+  .btn, .chip, .check, .rpe-opt, .list-btn, .tool, .fv, .con-pad button, .con-grid button, .diff button, .opt { transition: background-color 150ms ease, color 150ms ease, opacity 150ms ease; }
+  .btn:active, .chip:active, .check:active, .rpe-opt:active, .list-btn:active, .tool:active, .fv:active, .con-pad button:active, .con-grid button:active, .diff button:active, .opt:active { opacity: .7; }
+  .tally .m, .tally .sl { stroke-dashoffset: 0; }
+}
+@keyframes rs-fade { from { opacity: 0; } }
+@keyframes rs-fade-out { to { opacity: 0; } }
+@keyframes rs-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes rs-up { from { transform: translateY(100%); } }
+@keyframes rs-up-s { from { opacity: 0; transform: translateY(24px); } }
+@keyframes rs-down { to { transform: translateY(100%); } }
+@keyframes rs-toast { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rs-tick { from { transform: scale(.9); } }
+@keyframes rs-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pr) 90%, transparent); } 100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--pr) 0%, transparent); } }
+@keyframes rs-grow { from { transform: scaleX(0); } }
+@keyframes rs-draw { to { stroke-dashoffset: 0; } }
+@keyframes caret { 50% { opacity: 0; } }
+/* 0.23: the set count on Today never wraps under a long exercise name */
+button.td-row > .meta { white-space: nowrap; flex: none; }

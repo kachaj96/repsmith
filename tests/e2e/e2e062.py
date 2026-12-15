@@ -140,7 +140,7 @@ try:
     c0 = p.locator(".ex-card").first
     sug = c0.locator(".goal").inner_text()
     ok("120 kg × 5+" in sug, f"workout suggestion from %1RM: {sug}")
-    click(p, "button[data-a=ex-info] >> nth=0"); why = p.locator(".sheet").inner_text()
+    click(p, "button.icon-btn[data-a=ex-info] >> nth=0"); why = p.locator(".sheet").inner_text()
     ok("80% z 1RM 150,5 kg" in why, f"0.21: the reason is under (i): {why[:120]}")
     click(p, "button[data-a=sheet-close]")
     ok(c0.locator(".set.is-top, .set").filter(has_text="AMRAP").count() == 3, "3 work sets tagged AMRAP")
