@@ -1,0 +1,52 @@
+/* One token set, two themes. Every colour is a light-dark() pair, so a component never
+   branches on theme. The theme follows the system unless <html data-theme> forces it. */
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("/fonts/barlow-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+2000-206F,U+2212; }
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("/fonts/barlow-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+1E00-1EFF; }
+@font-face { font-family: "Barlow"; font-weight: 700; font-display: swap; src: url("/fonts/barlow-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+2000-206F,U+2212; }
+@font-face { font-family: "Barlow"; font-weight: 700; font-display: swap; src: url("/fonts/barlow-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+1E00-1EFF; }
+
+:root {
+  color-scheme: light dark;
+
+  /* surfaces: separated by depth, not borders */
+  --bg:        light-dark(#F2F0EC, #111214);
+  --surface-1: light-dark(#FFFFFF, #1A1B1E);
+  --surface-2: light-dark(#E9E6E1, #232428);
+  --surface-3: light-dark(#DEDAD3, #2D2E33);
+  --surface-raised: light-dark(#FFFFFF, #212226);
+  --scrim:     light-dark(rgb(30 24 18 / .28), rgb(0 0 0 / .55));
+  --hairline:  light-dark(rgb(28 26 23 / .07), rgb(255 255 255 / .06));
+
+  /* ink */
+  --text:   light-dark(#1B1A18, #ECE8E2);
+  --text-2: light-dark(#5E5952, #A39E96);
+  --text-3: light-dark(#8D877E, #6C6862);
+
+  /* the one warm accent: copper */
+  --accent:      light-dark(#A85A1E, #E08A45);
+  --accent-ink:  light-dark(#FFFFFF, #1C1008);
+  --accent-soft: light-dark(rgb(168 90 30 / .10), rgb(224 138 69 / .13));
+  --accent-glow: light-dark(rgb(168 90 30 / .28), rgb(224 138 69 / .35));
+
+  --shadow-1: light-dark(0 1px 2px rgb(40 30 20 / .06), 0 1px 0 rgb(255 255 255 / .03) inset);
+  --shadow-2: light-dark(0 10px 30px -8px rgb(40 30 20 / .18), 0 16px 40px -12px rgb(0 0 0 / .7));
+
+  /* type */
+  --font-ui:  "Barlow", system-ui, sans-serif;
+  --font-num: "JetBrains Mono", ui-monospace, monospace;
+
+  /* space & shape */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-pill: 999px;
+  --tap: 52px;
+
+  /* motion: short and springy */
+  --ease-out:    cubic-bezier(.23, 1, .32, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --t-fast: 140ms; --t-med: 220ms; --t-slow: 320ms;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-med: 0ms; --t-slow: 0ms; }
+}
