@@ -1,4 +1,4 @@
-# Repsmith v0.23.0
+# Repsmith v0.24.0
 
 Autor: Adrian Drożdżyński
 
@@ -67,6 +67,16 @@ Przebudowa po audycie UI (zasady ruchu Emila Kowalskiego + skill Impeccable).
 ## Zmiany w v0.21.2
 
 - Poprawka: po zmianie ustawień ćwiczenia w planie (np. top set + back-off na zwykłe serie albo „Różne w każdej serii”) znikały poprzednie wyniki przy seriach. Seria była łączona z poprzednim treningiem tylko po typie (top, back-off, zwykła), a po zmianie układu typy się nie zgadzały. Teraz, gdy w poprzednim treningu nie ma serii tego typu, wynik jest brany po kolejności serii roboczych. Rozgrzewka dalej pasuje tylko do rozgrzewki. Historia w dzienniku nie była tracona.
+
+## Zmiany w v0.22.0
+
+Wzorce UX z biblioteki designmotionhq (undo-ux, app-guard, bottom-sheets, empty-states), napisane od nowa w stylu Repsmith.
+
+- Usuwanie bez pytania "Na pewno?": seria (menu serii i przycisk −), ćwiczenie z treningu, seria w starym treningu, cały trening, pomiar i bieg znikają od razu, a toast "Cofnij" przez 5 sekund pozwala to odwrócić (pasek pokazuje, ile czasu zostało). Usunięcie planu i wczytanie kopii nadal pytają.
+- Ekran błędu dla całej aplikacji: błąd w trakcie działania pokazuje panel z "Wróć do treningu" (albo "Na ekran główny") i "Uruchom ponownie", ze szczegółami do przesłania. Trening w toku zostaje.
+- Arkusze zamykasz przeciągnięciem w dół za uchwyt albo tytuł, tak samo jak krzyżykiem (niezapisane zmiany przepadają jak przy "Anuluj").
+- Puste ekrany mówią, co dalej: Historia i Postęp bez treningów mają "Zacznij trening", dzień planu bez ćwiczeń ma "Edytuj plan".
+- Poprawka: po cofnięciu usuniętej serii toast mówił "Import cofnięty".
 
 ## Zmiany w v0.21.1
 
