@@ -36,7 +36,11 @@ try:
     p.wait_for_selector("#splash", state="attached"); p.wait_for_timeout(900)
     mid = p.evaluate("() => ({ splash: !!document.getElementById('splash'), out: document.getElementById('splash')?.classList.contains('out'), inert: document.getElementById('app').hasAttribute('inert') })")
     ok(mid["splash"] and not mid["out"] and mid["inert"], "start: 0.9 s in, the start screen is up and the app below is inert (a fast init does not cut it short)", mid)
-    offs = p.evaluate("() => [...document.querySelectorAll('.sp-rv')].map(x => parseFloat(getComputedStyle(x).strokeDashoffset))")
+    # read the drawing at exactly 900 ms of its own clock (it ends at 1040 ms), then put the clock back: a slow machine must not decide this
+    offs = p.evaluate("""() => [...document.querySelectorAll('.sp-rv')].map(x => {
+      const a = x.getAnimations()[0], was = a.currentTime;
+      a.currentTime = 900; const o = parseFloat(getComputedStyle(x).strokeDashoffset); a.currentTime = was; return o;
+    })""")
     ok(any(o > 0 for o in offs), "start: at 0.9 s the symbol is still being drawn", offs)
     p.wait_for_selector("#splash", state="detached", timeout=4000)
     t = p.evaluate("() => window.__sp")
