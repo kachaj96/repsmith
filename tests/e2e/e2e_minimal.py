@@ -107,7 +107,7 @@ try:
         s0 = p.evaluate("() => { const s = window.Repsmith.S.active.items[0].sets[0]; return [s.weight, s.reps, s.done] }")
         ok(s0 == ["60", "9", True], f"{T} the docked button logs set 1 with the suggestion", str(s0))
         if p.locator("#timer").count(): p.evaluate("() => window.Repsmith.stopTimer()"); p.wait_for_timeout(100)
-        ok("Zapisz serię 2" in p.locator(".cta-dock.wk button").inner_text(), f"{T} then it moves to set 2")
+        ok("Zapisz serię 2" in p.locator(".cta-dock.wk button[data-a=dock-log]").inner_text(), f"{T} then it moves to set 2")
         # keypad: 1-2-3 on top, -/+ step, Dalej walks kg -> powt. -> RPE -> Zapisz
         p.locator(".ex-card .set.cur button[data-k=weight]").click(); p.wait_for_timeout(250)
         keys = [x.strip() for x in p.locator("#con .con-pad button").all_inner_texts()]

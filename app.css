@@ -1481,3 +1481,26 @@ button.td-row > .meta { white-space: nowrap; flex: none; }
 .wd, .lifts .row, .hist { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 350px) { .bm-wrap.day { width: 104px; } .lifts .spark { display: none; } }
 @media (prefers-reduced-motion: no-preference) { button.wd { transition: transform var(--d-press) var(--ease-out); } button.wd:active { transform: scale(.94); } }
+
+/* ---------- 0.24.1 ---------- */
+/* effort of the set just logged: four thumb targets above the main button */
+.cta-dock.wk { display: flex; flex-direction: column; gap: 8px; }
+.ask { pointer-events: auto; background: var(--surface); border-radius: var(--r-out); box-shadow: var(--sh-lg); padding: 4px 12px 12px; }
+.ask-h { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding-left: 4px; font-size: var(--t-meta); color: var(--muted); }
+.ask-b { display: flex; gap: 8px; }
+.ask-b button { flex: 1 1 0; min-width: 0; min-height: 52px; border: 0; border-radius: var(--r-in); background: var(--field); color: var(--text); font: inherit; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ask-b b { font-size: 20px; line-height: 1.1; }
+.ask-b small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.cta-dock .btn.sub { background: var(--field); }
+body.wk-ask.wk-dock .timer { bottom: calc(84px + 124px + var(--sab)); }
+body.wk-warm.wk-dock .timer { bottom: calc(84px + 56px + var(--sab)); }
+body.wk-ask .screen.workout:not(.con-on) { padding-bottom: calc(248px + var(--sab)); }
+body.wk-ask.timer-on .screen.workout:not(.con-on) { padding-bottom: calc(388px + var(--sab)); }
+body.wk-warm .screen.workout:not(.con-on) { padding-bottom: calc(180px + var(--sab)); }
+/* short screens: the rest clock is in the top bar anyway, so the question does not cover the sets */
+@media (max-height: 719px) { body.wk-ask.wk-dock .timer { display: none; } body.wk-ask.timer-on .screen.workout:not(.con-on) { padding-bottom: calc(248px + var(--sab)); } }
+/* narrow phones: last time's effort gives way, the weight and reps stay readable */
+@media (min-width: 341px) and (max-width: 379px) { .sets:not(.noprev) .set-head, .sets:not(.noprev) .set { grid-template-columns: minmax(0, 1fr) 56px 48px 48px var(--tap); } .sets .set .kind-btn { padding-left: 2px; } }
+@media (max-width: 340px) { .sets .set .kind-btn .pq { display: none; } }
+@media (max-width: 340px) { .sets:not(.noprev) .set-head, .sets:not(.noprev) .set { grid-template-columns: minmax(66px, 1fr) 56px 44px 40px var(--tap); column-gap: 4px; } .sets .set .kind-btn { padding-left: 0; } }
+@media (prefers-reduced-motion: no-preference) { .ask-b button { transition: transform var(--d-press) var(--ease-out); } .ask-b button:active { transform: scale(.96); } }

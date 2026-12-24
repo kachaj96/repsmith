@@ -342,6 +342,7 @@ function factory(H) {
         return easy2 ? res(w(top) + step, 'up', { step }, null, true, w(top)) : res(w(top), 'holdKeep', {}, null, true);
       }
       if (reps < r.lo || diff >= 2) return res(w(top) * 0.95, 'down5', { reps, q });
+      if (target != null && H.normRpe(top.rpe) == null) return res(w(top), 'noRpe', {}, null, true); // 0.24.1: no effort logged is not "on target": hold, do not add
       if (diff <= 0) return res(w(top) + step, 'up', { step }, null, true, w(top));
       return res(w(top), 'hold', { q }, null, true);
     }

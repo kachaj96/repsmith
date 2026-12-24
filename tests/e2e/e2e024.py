@@ -24,6 +24,7 @@ SEED = """() => { const R = window.Repsmith, S = R.S, D = 864e5;
   S.view = 'today'; R.render(); return R.persist('templates', 'settings', 'sessions'); }"""
 FAKE = """window.__calls = []; window.Capacitor = { isNativePlatform: () => true, nativePromise: (p, m, a) => { window.__calls.push([p, m, a]);
   if (window.__fail && window.__fail(p, m, a)) return Promise.reject(new Error('EACCES'));
+  if (m === 'stat') return window.__exists ? Promise.resolve({ size: 1 }) : Promise.reject(new Error('missing'));
   if (m === 'checkPermissions' || m === 'requestPermissions') return Promise.resolve({ display: 'granted', publicStorage: 'granted' });
   if (m === 'checkExactNotificationSetting') return Promise.resolve({ exact_alarm: 'granted' }); return Promise.resolve({}); } };"""
 HIDE = "v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }"
@@ -73,7 +74,7 @@ try:
     click(p, "button[data-a=nav][data-tab=journal]"); n = p.locator(".hist").count(); ok(n == 40 and p.locator(".mon").count() >= 4 and p.locator(".rh-b > span").count() == 12, "Log: months, 12 weeks, first 40 workouts", n)
     click(p, "[data-a=hist-more]"); ok(p.locator(".hist").count() == 60 and p.locator("[data-a=hist-more]").count() == 0, "Log: older workouts on demand"); o2 = over()
     click(p, "button[data-a=jr-tab][data-v=strength]"); ok(p.locator(".lifts .row").count() == 3 and p.locator(".spark polyline").count() == 3, "Strength: every lift with its line"); o3 = over()
-    a = p.locator(".chart .cd").count(); click(p, "[data-a=prog-range][data-v='3']"); ok(p.locator(".chart .cd").count() < a, "Strength: chart range")
+    a = p.locator(".chart .cd").count(); click(p, "[data-a=prog-range][data-v='all']"); ok(p.locator(".chart .cd").count() > a, "Strength: chart range")
     click(p, ".lifts .row >> nth=1"); ok(p.locator(".lifts .row.on").count() == 1 and p.locator(".headline .eyebrow").inner_text().split(" · ")[0] in p.locator(".lifts .row.on").inner_text(), "Strength: a tap opens the lift")
     ok(max(o1, o2, o3) <= 0, "no sideways overflow at 320 px", (o1, o2, o3))
     click(p, "button[data-a=nav][data-v=library]"); p.fill("#libq", "plaskiej lawce sztangi"); p.wait_for_timeout(150); r = p.locator("#liblist .name").all_inner_texts()
@@ -90,7 +91,7 @@ try:
     ok(not calls("writeFile"), "no copy before the workout is finished"); click(p, "[data-a=finish]"); click(p, "[data-a=summary-save]"); p.wait_for_timeout(200); w = calls("writeFile")
     ok(len(w) == 1 and w[0][2]["directory"] == "DOCUMENTS" and w[0][2]["path"].startswith("Repsmith/repsmith-auto-"), "a finished workout writes a copy to Documents", [x[2]["path"] for x in w])
     d = p.evaluate("t => { const o = JSON.parse(t); return [o.app, o.sessions.length, o.sessions.some(x => x.rest)]; }", w[0][2]["data"]); ok(d == ["repsmith", 61, False], "the copy is a full backup with the new workout", d)
-    p.evaluate("() => { window.__calls.length = 0; window.__fail = (q, m, a) => m === 'writeFile' && /auto-\\d{4}-\\d\\d\\.json$/.test(a.path); Repsmith.S.view = 'today'; Repsmith.render(); }")
+    p.evaluate("() => { window.__calls.length = 0; delete Repsmith.S.settings.bkFile; window.__fail = (q, m, a) => m === 'writeFile' && /auto-\\d{4}-\\d\\d\\.json$/.test(a.path); Repsmith.S.view = 'today'; Repsmith.render(); }")
     click(p, "button[data-a=start-day]"); click(p, ".cta-dock .btn"); click(p, "[data-a=finish]"); click(p, "[data-a=summary-save]"); p.wait_for_timeout(200); w = calls("writeFile")
     ok(len(w) == 2 and not p.evaluate("() => Repsmith.S.settings.autoBkErr"), "a file from an earlier install: the copy goes next to it", [x[2]["path"] for x in w]); ctx.close()
     ok(not errs, "no page errors", errs[:3]); b.close()

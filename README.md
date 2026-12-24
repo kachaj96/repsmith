@@ -1,4 +1,4 @@
-# Repsmith v0.24.0
+# Repsmith v0.24.1
 
 Autor: Adrian Drożdżyński
 
@@ -52,6 +52,20 @@ Od v0.11.1 obie aplikacje wdrażają Smith Design System v1 (`smith-design-syste
 
 
 Od v0.11.0 Repsmith jest w jednej rodzinie z Runsmith: ten sam kafel ikony i grubość linii, karty, sprężyste animacje i jasny lub ciemny motyw zgodnie z telefonem. Od v0.19.0 ma własny system: Barlow (pliki w `fonts/`, bez sieci), akcent oliwkowy.
+
+## Zmiany w v0.24.1
+
+Poprawki po niezależnym przeglądzie 0.24.0.
+
+- Po zapisaniu serii bez RPE aplikacja pyta nad głównym przyciskiem, ile powtórzeń zostało w zapasie (3+ / 2 / 1 / 0). Jedno dotknięcie. Top set bez oceny wysiłku nie podnosi już ciężaru na następny raz (wcześniej brak RPE liczył się jak trafiony cel). Podwójna i liniowa progresja działają jak dotąd: decydują powtórzenia.
+- Podwójne dotknięcie „Zapisz serię” nie zapisuje dwóch serii.
+- Automatyczna kopia (APK) nie nadpisze pliku, którego nie zna, ani pliku z większą liczbą treningów. Po ponownej instalacji zapamiętuje nowy plik zamiast tworzyć kolejny co trening. Nie zawiera zdjęć ćwiczeń. Wyłącznik w Ustawieniach → Dane i kopia.
+- Alarm przerwy (APK): aplikacja najpierw wyjaśnia, po co jest zgoda. Alarm milczy przy wyłączonych dźwiękach, nie dzwoni razem z sygnałem aplikacji i znika po powrocie. Stan zgody widać w Ustawieniach → Dźwięk.
+- Notatka w arkuszu „Zakończ” zostaje po cofnięciu. W innych arkuszach wpisane zmiany można przywrócić przyciskiem „Cofnij”.
+- Dziś po treningu pokazuje „Na dziś zrobione” i następny dzień, bez głównego przycisku.
+- Pierwszy trening: wskazówka, jaki ciężar wybrać, rozgrzewka od pustej sztangi, „Pomiń rozgrzewkę”.
+- Siła: nagłówek i lista liczą zmianę tak samo (najlepszy wynik z pierwszych i ostatnich 3 tygodni zakresu).
+- Wąskie ekrany: poprzedni wynik nie wchodzi na kolumnę KG. „Wstecz” obsługuje też łączenie ćwiczeń i ekran błędu.
 
 ## Zmiany w v0.24.0
 

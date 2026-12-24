@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 
-const VERSION = '0.24.0';
+const VERSION = '0.24.1';
 const SCHEMA = 1;
 
 /* ---------- i18n ---------- */
@@ -541,13 +541,26 @@ Object.assign(STR.pl, { restAlarmT: 'Koniec przerwy', restAlarmB: e => (e ? `Nas
   trainedOn: d => `${d}: trening zrobiony`, noTrain: d => `${d}: bez treningu`, todayT: 'dziś',
   planNext: 'Następny', planOther: 'Inne plany', planMine: 'Twoje plany', planChange: 'Zmiana planu',
   monthSum: (n, v) => `${n} ${plural(n, 'trening', 'treningi', 'treningów')}${v ? ` · ${v}` : ''}`, histMore: n => `Pokaż starsze (${n})`, last12: 'Ostatnie 12 tygodni', streakN: n => `${n} ${plural(n, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, avgWeek: v => `śr. ${v} w tygodniu`,
-  allLifts: 'Wszystkie ćwiczenia', change12: '12 tyg.', r3m: '3 mies.', r12m: 'Rok', rAll: 'Całość', chartRange: 'Zakres wykresu', usedOften: 'Najczęściej używane', allEx: 'Wszystkie', noFound: 'Nic nie znaleziono. Spróbuj krótszej nazwy albo dodaj własne ćwiczenie.' });
+  allLifts: 'Wszystkie ćwiczenia', r3m: '3 mies.', r12m: 'Rok', rAll: 'Całość', chartRange: 'Zakres wykresu', usedOften: 'Najczęściej używane', allEx: 'Wszystkie', noFound: 'Nic nie znaleziono. Spróbuj krótszej nazwy albo dodaj własne ćwiczenie.' });
 Object.assign(STR.en, { restAlarmT: 'Rest is over', restAlarmB: e => (e ? `Next set: ${e}` : 'Time for the next set'), restAlarmCh: 'Rest is over',
   autoBk: 'Automatic copy on this phone', autoBkOn: d => `Last: ${d}, folder Documents/Repsmith.`, autoBkWait: 'Saved after your next workout in the Documents/Repsmith folder.', autoBkErr: 'Could not save a copy in the Documents folder. Download one by hand.', autoBkNote: 'Covers uninstalling the app. For a lost phone, download a backup and keep it elsewhere.',
   trainedOn: d => `${d}: trained`, noTrain: d => `${d}: no workout`, todayT: 'today',
   planNext: 'Next', planOther: 'Other plans', planMine: 'Your plans', planChange: 'Change plan',
   monthSum: (n, v) => `${n} workout${n === 1 ? '' : 's'}${v ? ` · ${v}` : ''}`, histMore: n => `Show older (${n})`, last12: 'Last 12 weeks', streakN: n => `${n} week${n === 1 ? '' : 's'} in a row`, avgWeek: v => `avg ${v} a week`,
-  allLifts: 'All exercises', change12: '12 wk', r3m: '3 mo', r12m: 'Year', rAll: 'All', chartRange: 'Chart range', usedOften: 'Used most', allEx: 'All', noFound: 'Nothing found. Try a shorter name or add your own exercise.' });
+  allLifts: 'All exercises', r3m: '3 mo', r12m: 'Year', rAll: 'All', chartRange: 'Chart range', usedOften: 'Used most', allEx: 'All', noFound: 'Nothing found. Try a shorter name or add your own exercise.' });
+/* 0.24.1: fixes after an independent review */
+Object.assign(STR.pl, { why_noRpe: 'Ten sam ciężar: ostatnio bez oceny wysiłku, więc nie dokładam', askRpe: s => `Seria ${s}: ile powtórzeń w zapasie?`, askRpeA: (v, r) => `RPE ${v}, ${r}`, rir4: '3+',
+  alarmTitle: 'Dzwonić przy zablokowanym telefonie?', alarmText: 'Repsmith może zadzwonić na koniec przerwy, gdy telefon jest zablokowany albo używasz innej aplikacji. Android zapyta o zgodę na powiadomienia.', alarmYes: 'Tak, dzwoń', alarmNo: 'Nie teraz',
+  alarmSet: 'Alarm przy zablokowanym telefonie', alarmOn: 'Włączony.', alarmMuted: 'Wyłączony razem z dźwiękami timera.', alarmOff: 'Wyłączony. Bez zgody na powiadomienia sygnał słychać tylko przy otwartej aplikacji.', alarmAsk: 'Włącz', alarmSys: 'Android blokuje powiadomienia. Włącz je w Ustawieniach telefonu → Aplikacje → Repsmith → Powiadomienia.',
+  autoBkHas: 'Zawiera treningi, plany, pomiary ciała i notatki, bez zdjęć ćwiczeń.', autoBkOffT: 'Wyłączona.',
+  changesLost: 'Odrzucono zmiany', doneToday: 'Na dziś zrobione', nextIs: d => `Następny: ${d}`, startNamed: d => `Zacznij ${d}`,
+  firstPick: n => `Pierwszy raz: weź ciężar, przy którym zostaną Ci ok. ${n} powt. w zapasie`, firstMax: 'Pierwszy raz: weź ciężar, z którym zrobisz te powtórzenia do końca', skipWarm: 'Pomiń rozgrzewkę', warmGone: 'Pominięto rozgrzewkę', trendHint: 'najlepszy wynik z 3 tygodni' });
+Object.assign(STR.en, { why_noRpe: 'Same load: no effort rating last time, so nothing added', askRpe: s => `Set ${s}: how many reps left?`, askRpeA: (v, r) => `RPE ${v}, ${r}`, rir4: '3+',
+  alarmTitle: 'Ring when the phone is locked?', alarmText: 'Repsmith can ring at the end of a rest while the phone is locked or you are in another app. Android will ask to allow notifications.', alarmYes: 'Yes, ring', alarmNo: 'Not now',
+  alarmSet: 'Alarm when the phone is locked', alarmOn: 'On.', alarmMuted: 'Off together with the timer sounds.', alarmOff: 'Off. Without notifications you only hear the signal with the app open.', alarmAsk: 'Turn on', alarmSys: 'Android blocks notifications. Allow them in phone Settings → Apps → Repsmith → Notifications.',
+  autoBkHas: 'Contains workouts, plans, body measurements and notes, without exercise photos.', autoBkOffT: 'Off.',
+  changesLost: 'Changes discarded', doneToday: 'Done for today', nextIs: d => `Next: ${d}`, startNamed: d => `Start ${d}`,
+  firstPick: n => `First time: pick a weight that leaves about ${n} reps in reserve`, firstMax: 'First time: pick a weight you can just finish these reps with', skipWarm: 'Skip warm-up', warmGone: 'Warm-up skipped', trendHint: 'best of 3 weeks' });
 const I = {
   link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -716,40 +729,60 @@ async function nativeShareFile(name, data, encoding) {
    the app leaves the screen, and taken back when it returns. Never both: on screen the app beeps itself. */
 const REST_ID = 2401;
 const native = (plugin, method, arg = {}) => window.Capacitor.nativePromise(plugin, method, arg);
-let _restPerm = null, _restExact = false, _restSeq = 0;
-async function restAlarmReady() { // asked once, when the first rest starts
-  if (!NATIVE || _restPerm != null) return;
-  _restPerm = false;
+let _restPerm = false, _restExact = false, _restSeq = 0, _alarmSet = false;
+const appHidden = () => document.visibilityState === 'hidden';
+/* read the permission again on start, on every return to the app and before a rest: it can change in Android's settings at any time */
+async function restAlarmCheck(ask) {
+  if (!NATIVE) return;
   try {
     let p = await native('LocalNotifications', 'checkPermissions');
-    if (p.display !== 'granted' && !S.settings.restAsked) { S.settings.restAsked = true; persist('settings'); p = await native('LocalNotifications', 'requestPermissions'); }
-    _restPerm = p.display === 'granted';
-    if (!_restPerm) return;
-    await native('LocalNotifications', 'createChannel', { id: 'rest', name: t('restAlarmCh'), importance: 5, visibility: 1, vibration: true });
-    const x = await native('LocalNotifications', 'checkExactNotificationSetting'); _restExact = x.exact_alarm === 'granted';
+    if (ask && p.display !== 'granted') p = await native('LocalNotifications', 'requestPermissions');
+    S._alarmPerm = p.display; const was = _restPerm; _restPerm = p.display === 'granted';
+    if (_restPerm && !was) {
+      await native('LocalNotifications', 'createChannel', { id: 'rest', name: t('restAlarmCh'), importance: 5, visibility: 1, vibration: true });
+      const x = await native('LocalNotifications', 'checkExactNotificationSetting'); _restExact = x.exact_alarm === 'granted';
+    }
   } catch (e) { _restPerm = false; }
 }
+/* the first rest explains the alarm in the app's own words before Android asks; "not now" is final, Settings has the switch */
+async function restAlarmReady() {
+  if (!NATIVE || !soundOn()) return;
+  await restAlarmCheck();
+  if (_restPerm || S.settings.restAsked || S.sheet || S.con || !S.timer) return;
+  S.settings.restAsked = true; persist('settings');
+  S._onYes = () => restAlarmCheck(true); openSheet({ type: 'confirm', title: t('alarmTitle'), text: t('alarmText'), yes: t('alarmYes'), no: t('alarmNo') });
+}
 async function restAlarm(on) {
-  if (!NATIVE || !_restPerm) return;
-  const seq = ++_restSeq;
+  if (!NATIVE) return;
+  const seq = ++_restSeq, want = on && _restPerm && soundOn() && S.timer && !S.timer.fired && S.timer.endAt - now() >= 1000;
+  if (!want && !on) _alarmSet = false;
   try {
     await native('LocalNotifications', 'cancel', { notifications: [{ id: REST_ID }] });
-    if (!on || seq !== _restSeq || !S.timer || S.timer.fired || S.timer.endAt - now() < 1000) return;
+    if (!on) { await native('LocalNotifications', 'removeDeliveredNotifications', { notifications: [{ id: REST_ID }] }); return; } // back on screen: the old "rest is over" leaves the shade
+    if (!want || seq !== _restSeq || !S.timer) return;
     const nx = S.active && S.active.items.find(it => it.sets.some(x => !x.done));
+    _alarmSet = true;
     await native('LocalNotifications', 'schedule', { notifications: [{ id: REST_ID, channelId: 'rest', title: t('restAlarmT'), body: t('restAlarmB', nx ? exName(nx.exId) : ''), smallIcon: 'ic_stat_repsmith', isExactNotification: _restExact, schedule: { at: new Date(S.timer.endAt).toISOString(), allowWhileIdle: true } }] });
-  } catch (e) { /* no alarm: the in-app timer still works */ }
+  } catch (e) { _alarmSet = false; } // no alarm: the in-app signal stays on
 }
-/* 0.24 (APK): after every workout a full copy goes to Documents/Repsmith, one file per month. It survives an uninstall. */
+/* the page can keep running in the background: with a system alarm set it stays silent, so the end of a rest never rings twice */
+const alarmHasIt = () => NATIVE && _alarmSet && appHidden();
+/* 0.24 (APK): after every workout a copy goes to Documents/Repsmith, one file per month. It survives an uninstall.
+   It never replaces a file it does not know (cleared data, a restored phone) or one with more workouts: then it starts a new file. */
 async function autoBackup() {
-  if (!NATIVE) return;
-  const data = JSON.stringify(backupObj()), base = `Repsmith/repsmith-auto-${isoDate(now()).slice(0, 7)}`;
+  if (!NATIVE || S.settings.autoBkOff) return;
+  const o = backupObj(); delete o.media; const st = S.settings; o.settings = { ...st }; delete o.settings.bkFile;
+  const data = JSON.stringify(o), n = S.sessions.length, day = isoDate(now()), month = day.slice(0, 7), base = `Repsmith/repsmith-auto-${month}.json`;
+  const other = () => `Repsmith/repsmith-auto-${day}-${uid().slice(-4)}.json`;
   const write = path => native('Filesystem', 'writeFile', { path, data, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true });
   try {
     const p = await native('Filesystem', 'checkPermissions'); if (p.publicStorage !== 'granted') return; // old Android: no permission prompt in the middle of a workout
-    // a file left by an earlier install belongs to that install and cannot be overwritten: write next to it
-    try { await write(`${base}.json`); } catch (e) { await write(`${base}-${isoDate(now()).slice(8)}-${uid().slice(-4)}.json`); }
-    S.settings.autoBk = now(); delete S.settings.autoBkErr;
-  } catch (e) { S.settings.autoBkErr = true; }
+    const f = st.bkFile; let path;
+    if (f && f.m === month) path = n >= f.n - 2 ? f.path : other(); // a couple of deleted workouts are fine, a wiped log is not
+    else path = await native('Filesystem', 'stat', { path: base, directory: 'DOCUMENTS' }).then(() => other(), () => base);
+    try { await write(path); } catch (e) { path = other(); await write(path); } // the file belongs to an earlier install
+    st.bkFile = { m: month, path, n }; st.autoBk = now(); delete st.autoBkErr;
+  } catch (e) { st.autoBkErr = true; }
   persist('settings');
 }
 /* light / dark / system, as in Runsmith; mirrored to localStorage so the first paint (index.html) is already right */
@@ -1509,9 +1542,10 @@ function tone(freq, start, dur, vol, type) {
 const soundOn = () => S.settings.sound !== false;
 const volMul = () => ({ low: 0.45, mid: 0.8, high: 1.25 }[S.settings.vol || 'high']);
 /* 5-4: soft tick, 3-2-1: higher and louder */
-function tick(secs) { if (!audioCtx || !soundOn()) return; try { ensureAudio(); const m = volMul(); if (secs <= 3) tone(988, 0, 0.14, 0.55 * m); else tone(660, 0, 0.09, 0.3 * m); } catch (e) {} }
+function tick(secs) { if (!audioCtx || !soundOn() || alarmHasIt()) return; try { ensureAudio(); const m = volMul(); if (secs <= 3) tone(988, 0, 0.14, 0.55 * m); else tone(660, 0, 0.09, 0.3 * m); } catch (e) {} }
 /* end of rest: three rising tones + vibration where supported */
 function beep() {
+  if (alarmHasIt()) return;
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
   if (!audioCtx || !soundOn()) return;
   try { ensureAudio(); const m = volMul(); tone(880, 0, 0.2, 0.6 * m); tone(1175, 0.22, 0.2, 0.6 * m); tone(1568, 0.44, 0.45, 0.7 * m); } catch (e) {}
@@ -1579,7 +1613,7 @@ setInterval(() => {
 }, 250);
 
 /* ---------- navigation ---------- */
-function go(view, arg) { if (view !== 'workout') { S.con = null; document.body.classList.remove('con-open'); } S.view = view; S.viewArg = arg ?? null; S.sheet = null; S._navAnim = true; render(); window.scrollTo(0, 0); }
+function go(view, arg) { S.link = null; if (view !== 'workout') { S.con = null; document.body.classList.remove('con-open'); } S.view = view; S.viewArg = arg ?? null; S.sheet = null; S._navAnim = true; render(); window.scrollTo(0, 0); }
 /* 0.24: the phone's back button and back gesture. Every layer (menu, sheet, keypad, sub-screen) is one history entry, added when
    the layer opens and dropped when it closes, so "back" closes the top layer and leaves the app only from Today. */
 const PARENT = { today: null, plans: 'today', history: 'today', progress: 'today', library: 'today', workout: 'today', done: 'today', plan: 'plans', newplan: 'plans', planlib: 'plans', planprev: 'planlib', wizard: 'plans', wizres: 'plans', session: 'history' };
@@ -1589,12 +1623,14 @@ const Back = {
     let n = 0; for (let v = S.view; PARENT[v]; v = PARENT[v]) n++;
     if (S.view === 'wizard' && S.wiz) n += S.wiz.i; else if (S.view === 'wizres') n += CD.questions.length;
     let b = S.sheet; while (b) { n++; b = ['why', 'weeks', 'confirm'].includes(b.type) ? b.back : null; } // these return to the sheet under them
-    return n + (S.con ? 1 : 0) + (S.pop ? 1 : 0);
+    return n + (S.con ? 1 : 0) + (S.pop ? 1 : 0) + (S.link ? 1 : 0) + (crashOpen() ? 1 : 0);
   },
   step() {
-    if (S.pop) closePop();
+    if (crashOpen()) crashBack();
+    else if (S.pop) closePop();
     else if (S.sheet) A['sheet-close']();
     else if (S.con) A['con-close']();
+    else if (S.link) A['link-cancel']();
     else if (S.view === 'wizres' || (S.view === 'wizard' && S.wiz && S.wiz.i > 0)) A['wiz-back']();
     else if (PARENT[S.view]) go(PARENT[S.view]);
   },
@@ -1614,8 +1650,16 @@ const Back = {
   },
 };
 window.addEventListener('popstate', ev => Back.pop(ev));
-function openSheet(sheet) { S.sheet = sheet; renderSheet(); }
+function openSheet(sheet) { const m = $('#toast'); if (m && !m.hidden && !S._toastUndo) m.hidden = true; S.sheet = sheet; renderSheet(); } // a finished message does not cover the sheet
 function closeSheet() { S.sheet = null; renderSheet(); }
+/* 0.24.1: leaving a sheet (X, back, swipe, tap outside) never loses typed text: the Finish sheet keeps it, the others offer it back */
+function dismissSheet() {
+  const sh = S.sheet; if (!sh) return;
+  if (sh.type === 'summary' && sh.mode === 'finish' && S.active) { readSummaryFields(); S.active.name = sh.name || S.active.name; S.active.note = sh.note; S.active.difficulty = sh.difficulty; saveActive(); closeSheet(); render(); return; }
+  const keep = sh._typed && !['picker', 'settings', 'confirm', 'plates', 'hevy'].includes(sh.type), vals = keep ? [...document.querySelectorAll('#sheet input:not([type=file]), #sheet textarea, #sheet select')].map(e => e.value) : null;
+  closeSheet();
+  if (keep) toast(t('changesLost'), () => { if (S.sheet) return; openSheet(sh); document.querySelectorAll('#sheet input:not([type=file]), #sheet textarea, #sheet select').forEach((e, i) => { if (vals[i] != null) e.value = vals[i]; }); });
+}
 function toast(msg, undo) {
   S.toast = msg; S._toastUndo = undo || null; let el = $('#toast');
   if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
@@ -1629,7 +1673,7 @@ function toast(msg, undo) {
 function placeToast() {
   const el = $('#toast'); if (!el || el.hidden) return;
   let top = innerHeight;
-  for (const q of ['.cta-dock .btn', '#con', '#timer .timer-inner', '.nav']) { const d = document.querySelector(q); if (d) { const r = d.getBoundingClientRect(); if (r.height && r.top < top) top = r.top; } }
+  for (const q of ['.cta-dock .ask', '.cta-dock .btn', '#con', '#timer .timer-inner', '.nav']) { const d = document.querySelector(q); if (d) { const r = d.getBoundingClientRect(); if (r.height && r.top < top) top = r.top; } }
   el.style.bottom = Math.max(16, Math.round(innerHeight - top + 12)) + 'px';
 }
 /* 0.22 (undo-ux): do it now, give 5 s to take it back, instead of asking "are you sure?" first */
@@ -1672,7 +1716,7 @@ function render() {
   backBar(app.firstElementChild);
   if (S._navAnim && app.firstElementChild) app.firstElementChild.classList.add('enter');
   S._navAnim = false; S._justDone = null; S._justPR = null;
-  if (S.view !== 'workout') document.body.classList.remove('wk-dock', 'con-open');
+  if (S.view !== 'workout') document.body.classList.remove('wk-dock', 'con-open', 'wk-ask', 'wk-warm');
   renderTimer();
   renderSheet();
   placeToast();
@@ -1756,7 +1800,7 @@ function todayTarget(tpl, it, bi) {
   const g = o.sug, ex = S.ex.get(it.exId) || {};
   if (o.wave) return `${o.wave.lo === o.wave.hi ? fmtN(o.wave.lo) : fmtN(o.wave.lo) + '-' + fmtN(o.wave.hi)} kg`;
   if (!g || (!g.loads && g.load == null && !g.reps)) return '';
-  if (!g.loads && g.load == null) return `× ${[...new Set(g.reps)].length === 1 ? g.reps[0] : g.reps.map(x => (x == null ? '?' : x)).join('/')}`;
+  if (!g.loads && g.load == null) return `${ex.logging === 'BWX' ? 'BW ' : ''}× ${[...new Set(g.reps)].length === 1 ? g.reps[0] : g.reps.map(x => (x == null ? '?' : x)).join('/')}`;
   const one = v => (v == null ? '?' : ex.logging === 'BWX' ? (v ? `+${fmtN(v)}` : 'BW') : fmtN(v)), uniq = a => (new Set(a).size === 1 ? a.slice(0, 1) : a);
   const load = g.loads ? uniq(g.loads.map(one)).join('/') : one(g.load);
   return `${load}${load === 'BW' ? '' : ' kg'}${g.reps ? ` × ${uniq(g.reps.map(x => (x == null ? '?' : x))).join('/')}` : ''}`;
@@ -1785,8 +1829,18 @@ function vToday() {
     const items = day.items.map(it => wkItem(it, tbi)).filter(it => !skipped(it));
     // 0.21: names and the number of sets; the plan notation is one tap away (plan preview)
     const rows = items.map(it => `<button class="row two td-row" data-a="plan-view"><span class="grow"><span class="name nm">${esc(exName(it.exId))}${mediaIcon(it.exId)}</span>${(x => (x ? `<span class="tgt">${esc(x)}</span>` : ''))(todayTarget(tpl, it, tbi))}</span><span class="meta">${esc(t('setsN', workSetsN(it)))}</span></button>`).join('');
+    const doneS = S.active || S._pickedDay ? null : S.sessions.filter(x => dayKey(x.startedAt) === dayKey(now())).sort((a, b) => b.startedAt - a.startedAt)[0];
     const bi = tbi; const mins = Math.round(C.sessionMinutes(items.map(i => ({ ...i, kind: C.kindOf(i) }))));
-    main = `<div class="hero ${items.length ? 'with-map' : ''}"><div class="hero-t"><div class="eyebrow dateline">${esc(longDate(now()))}</div><h1>${esc(day.name)}</h1><div class="sub">${esc(t('exercisesN', items.length))}${items.length ? ' · ' + esc(t('estMin', mins)) : ''}${bi ? ' · ' + esc(weekLabel(bi)) : ''}${bi && bi.deload ? ` <span class="tag p">${esc(dlLabel(bi))}</span>` : ''}</div></div>${items.length ? dayMap(items) : ''}</div>
+    if (doneS) { // 0.24.1: trained today, so the screen says that first; the next day is there, without pushing it
+      const st = sessionStats(doneS);
+      main = `<div class="hero with-map"><div class="hero-t"><div class="eyebrow dateline">${esc(longDate(now()))}</div><h1>${esc(t('doneToday'))}</h1><div class="sub">${esc([doneS.name, fmtMin(doneS.endedAt - doneS.startedAt), t('setsN', st.sets), st.vol ? fmtTon(st.vol) : ''].filter(Boolean).join(' · '))}</div><div><button class="btn small" data-a="open-session" data-v="${doneS.id}">${esc(t('doneDetails'))}</button></div></div>${dayMap(doneS.items)}</div>
+      ${weekBar(tpl, wc)}
+      ${coachCards(tpl, bi)}
+      <h2 class="grp-h">${esc(t('nextIs', day.name))}</h2>
+      ${items.length ? `<div class="card">${rows}</div>` : ''}
+      <div class="btn-row"><button class="btn" data-a="start-day">${esc(t('startNamed', day.name))}</button><button class="btn other-day" data-a="other-day" data-v="${day.id}">${esc(t('otherDay'))}</button></div>
+      ${skipNote(tpl)}`;
+    } else main = `<div class="hero ${items.length ? 'with-map' : ''}"><div class="hero-t"><div class="eyebrow dateline">${esc(longDate(now()))}</div><h1>${esc(day.name)}</h1><div class="sub">${esc(t('exercisesN', items.length))}${items.length ? ' · ' + esc(t('estMin', mins)) : ''}${bi ? ' · ' + esc(weekLabel(bi)) : ''}${bi && bi.deload ? ` <span class="tag p">${esc(dlLabel(bi))}</span>` : ''}</div></div>${items.length ? dayMap(items) : ''}</div>
       ${weekBar(tpl, wc)}
       ${coachCards(tpl, bi)}
       ${items.length ? `<div class="card">${rows}</div>` : `<div class="empty">${esc(t('planEmptyDay'))}<button class="btn small" data-a="open-plan" data-v="${tpl.id}">${esc(t('pvEdit'))}</button></div>`}
@@ -1917,6 +1971,13 @@ function setPh(it, idx, c = gridCtx(it)) {
   if (s.kind === 'backoff' && sug && !topDone) phW = fmtN(roundLoad(it.exId, sug.load * (it.backoffPct || 90) / 100));
   if (s.kind === 'backoff' && topDone && showSug) phW = fmtN(roundLoad(it.exId, num(topDone.weight) * (it.backoffPct || 90) / 100));
   if (it.wave && s.kind !== 'warmup' && showSug) phW = fmtN((s.kind === 'backoff' && it.wave.bo ? it.wave.bo : it.wave).lo);
+  // 0.24.1: a warm-up without history is a ramp: the empty bar, or a share of today's load, never three dashes
+  if (s.kind === 'warmup' && !p && c.log === 'W' && showSug) {
+    const ws = it.sets.filter(x => x.kind === 'warmup' && x.side === s.side), k = ws.indexOf(s), bar = isBarEx(it.exId) ? gearCfg().bars[eqOf(it.exId)] : null;
+    const top = sug ? num(sug.load) : it.wave ? it.wave.lo : lastE && it.rpe ? lastE * (rpePct(parseInt(it.reps, 10), it.rpe) || 0) / 100 : null;
+    if (top > 0) phW = fmtN(Math.max(bar || 0, roundLoad(it.exId, top * (ws.length === 1 ? 0.6 : 0.45 + 0.35 * k / (ws.length - 1))))); else if (bar && k === 0) phW = fmtN(bar);
+    phR = String([8, 5, 3, 2][Math.min(k, 3)]);
+  }
   const phRpe = s.target && s.target.rpe ? (s.target.rpeMax > s.target.rpe ? `${fmtN(s.target.rpe)}-${fmtN(s.target.rpeMax)}` : fmtN(s.target.rpe)) : '';
   return { p, weight: phW, reps: String(phR), time: p ? String(p.time || '') : tgt, dist: p ? String(p.dist || '') : tgt, rpe: phRpe, tgt, amrap };
 }
@@ -1969,7 +2030,7 @@ function setGrid(it) {
     const prevAria = !p ? t('prevNone') : `${t('prev')}: ${fmtSet(p, ex)}${normRpe(p.rpe) != null ? ', RPE ' + fmtN(normRpe(p.rpe)) : ', ' + t('prevNoRpe')}`;
     const flags = `${ph.amrap ? '<span class="side-tag amrap">AMRAP</span>' : ''}${s.pr && s.pr.length ? `<span class="pr-badge" title="${esc(prLabel(s.pr))}">PR</span>` : ''}${s.fail ? `<span class="side-tag set-flag">${esc(t('failTag'))}</span>` : ''}${s.drop ? `<span class="side-tag set-flag">${esc(t('dropTag'))}</span>` : ''}${s.note ? '<span class="side-tag set-flag" aria-hidden="true">✎</span>' : ''}`;
     return `<div class="set ${s.kind === 'top' ? 'is-top' : ''} ${s.kind === 'warmup' ? 'warm' : ''} ${s.done ? 'done' : ''} ${idx === cur ? 'cur' : ''} ${editing ? 'edit' : ''} ${S._justDone === s.id ? 'just' : ''} ${S._justDone === s.id && s.pr && s.pr.length ? 'just-pr' : ''}" data-set="${s.id}">
-      <button type="button" class="kind kind-btn ${s.kind === 'top' ? 'top' : ''}" data-a="set-menu" data-i="${it.id}" data-s="${s.id}" aria-label="${esc(t('setMenuAria') + ': ' + setLabel(it, s) + '. ' + prevAria)}"><span class="kl">${esc(setTag(it, s))}</span>${p ? `<span class="pv">${esc(prevShort(p, ex))}</span>` : ''}${flags ? `<span class="fl">${flags}</span>` : ''}</button>${cells}<button class="fv rpe ${r ? '' : 'ph'} ${editing && con.f === 'rpe' ? 'on' : ''}" data-a="con-open" data-i="${it.id}" data-s="${s.id}" data-k="rpe" data-ph="${esc(ph.rpe)}" aria-label="RPE ${esc(r || '–')}">${esc(r || '–')}</button>
+      <button type="button" class="kind kind-btn ${s.kind === 'top' ? 'top' : ''}" data-a="set-menu" data-i="${it.id}" data-s="${s.id}" aria-label="${esc(t('setMenuAria') + ': ' + setLabel(it, s) + '. ' + prevAria)}"><span class="kl">${esc(setTag(it, s))}</span>${p ? `<span class="pv">${esc(prevShort(p, ex)).replace(/ (@\S*)$/, '<span class="pq"> $1</span>')}</span>` : ''}${flags ? `<span class="fl">${flags}</span>` : ''}</button>${cells}<button class="fv rpe ${r ? '' : 'ph'} ${editing && con.f === 'rpe' ? 'on' : ''}" data-a="con-open" data-i="${it.id}" data-s="${s.id}" data-k="rpe" data-ph="${esc(ph.rpe)}" aria-label="RPE ${esc(r || '–')}">${esc(r || '–')}</button>
       <button class="check" data-a="set-done" data-i="${it.id}" data-s="${s.id}" aria-label="${esc(t('done') + ': ' + setLabel(it, s))}" aria-pressed="${s.done}">${s.done ? I.check : ''}</button></div>`;
   }).join('');
   const h = fields.length === 1 ? `<span>${esc(fieldUnit(fields[0], log))}</span><span></span>` : `<span>${esc(fieldUnit(fields[0], log))}</span><span>${esc(fieldUnit(fields[1], log))}</span>`;
@@ -2023,9 +2084,10 @@ function conNext(it, s) {
 function completeSet(it, s) {
   const ph = setPh(it, it.sets.indexOf(s));
   for (const k of ['weight', 'reps', 'time', 'dist']) if ((s[k] === '' || s[k] == null) && ph[k]) s[k] = String(ph[k]).replace(',', '.');
-  s.done = true; s.doneAt = now();
+  s.done = true; s.doneAt = now(); S._logAt = Date.now();
   if (s.rpe !== '' && s.rpe != null) { const q = normRpe(s.rpe); s.rpe = q == null ? '' : String(q); }
   s.pr = detectPR(it.exId, s); S._justDone = s.id;
+  S._ask = needsRpe(it, s) ? { i: it.id, s: s.id } : null;
   if (s.pr.length) S._justPR = it.id;
   buzz(s.pr.length ? [15, 60, 25] : 10);
   ensureAudio();
@@ -2084,7 +2146,7 @@ function goalLine(it, rpeT) {
     const load = g.loads ? `${g.loads.map(v => (v == null ? '?' : one(v))).join(' / ')} kg` : ex.logging === 'BWX' ? (g.load ? `+${fmtN(g.load)} kg` : 'BW') : `${fmtN(g.load)} kg`;
     const reps = g.reps ? ` × ${g.reps.map(x => (x == null ? '?' : x)).join('/')}` : g.load != null && ['pct', 'amrapOk', 'amrapLow', 'fixed'].includes(g.why) ? ` × ${it.reps}${targetUnit(it.exId)}` : '';
     lead = `<b>${esc(t('todayLbl'))} ${esc(load + reps)}</b>`;
-  } else if (pref('showSug') && !hasHistory(it.exId, S.active ? S.active.startedAt : now())) lead = `<b>${esc(t('firstShort'))}</b>`;
+  } else if (pref('showSug') && !hasHistory(it.exId, S.active ? S.active.startedAt : now())) { const x = it.sets.find(y => y.kind !== 'warmup' && y.target), q = x && normRpe(x.target.rpe); lead = `<b>${esc(ex.logging !== 'W' ? t('firstShort') : q === 10 ? t('firstMax') : t('firstPick', q ? fmtN(10 - q) : '2-3'))}</b>`; }
   if (!lead && !tgt) return '';
   return `<div class="goal">${lead}${lead && tgt ? ' · ' : ''}${tgt ? esc(t('goalShort') + ' ' + tgt) : ''}</div>`;
 }
@@ -2232,7 +2294,7 @@ function vWorkout() {
   const tl = S.timer ? Math.max(0, Math.ceil((S.timer.endAt - now()) / 1000)) : 0;
   document.body.classList.toggle('con-open', !!S.con);
   const dockHtml = S.con ? conHtml() : logDock(a);
-  document.body.classList.toggle('wk-dock', !S.con && !!dockHtml);
+  document.body.classList.toggle('wk-dock', !S.con && !!dockHtml); document.body.classList.toggle('wk-ask', !S.con && /class="ask"/.test(dockHtml)); document.body.classList.toggle('wk-warm', !S.con && /skip-warm/.test(dockHtml));
   return `<main class="screen workout ${S.con ? 'con-on' : ''}">${linkBar()}
     <div class="wk-bar"><button class="icon-btn" data-a="nav" data-v="today" aria-label="${esc(t('back'))}">${I.down}</button>
       <button class="tool rest ${S.timer ? 'on' : ''}" data-a="wk-timer" aria-label="${esc(S.timer ? t('restTimer') : t('restStart'))}"><span class="tl">${esc(t('restS'))}</span><span>${S.timer ? `<b id="wk-rest">${fmtClock(tl)}</b>` : `<b>${esc(fmtClock(curIt ? curIt.rest || S.settings.restI || 0 : S.settings.restI || 0))}</b>`}</span></button>
@@ -2254,15 +2316,31 @@ function logTarget(a) {
   const s = it && it.sets.find(x => !x.done);
   return s ? { it, s } : null;
 }
+/* 0.24.1: the coach moves the load by effort, and the one-tap save skips it. Ask right after the set, one tap, in reach of the thumb.
+   Not for warm-ups, timed work, or when suggestions are off. A left side waits for the right one. */
+function needsRpe(it, s) {
+  const log = (S.ex.get(it.exId) || {}).logging;
+  return pref('showSug') && (log === 'W' || log === 'BWX') && s.kind !== 'warmup' && s.kind !== 'calib' && s.side !== 'L' && normRpe(s.rpe) == null;
+}
+function effortStrip() {
+  const q = S._ask, it = q && S.active && findItem(q.i), s = it && it.sets.find(x => x.id === q.s);
+  if (!s || !s.done || normRpe(s.rpe) != null) return '';
+  const feel = S.active.effort === 'fixed' && s.target && s.target.rpe != null;
+  const b = feel ? ['easy', 'ok', 'hard'].map(f => `<button data-a="ask-rpe" data-v="${f}">${esc(t('feel_' + f))}</button>`).join('')
+    : [[7, t('rir4')], [8, '2'], [9, '1'], [10, '0']].map(([v, r]) => `<button data-a="ask-rpe" data-v="${v}" aria-label="${esc(t('askRpeA', v, rirLabel(v)))}"><b>${r}</b><small>RPE ${v}</small></button>`).join('');
+  return `<div class="ask" role="group" aria-label="${esc(t('askRpe', setTag(it, s)))}"><div class="ask-h"><span>${esc(feel ? t('feelTitle') : t('askRpe', setTag(it, s)))}</span><button class="icon-btn" data-a="ask-rpe" data-v="" aria-label="${esc(t('close'))}">${I.x}</button></div><div class="ask-b">${b}</div></div>`;
+}
 function logDock(a) {
-  const tg = logTarget(a); if (!tg || (S.link && S.link.where === 'session')) return '';
+  if (S.link && S.link.where === 'session') return '';
+  const ask = effortStrip(), tg = logTarget(a); if (!tg) return ask ? `<div class="cta-dock wk">${ask}</div>` : '';
   const { it, s } = tg; const idx = it.sets.indexOf(s); const ph = setPh(it, idx); const ex = S.ex.get(it.exId) || { logging: 'W' };
   const v = k => (s[k] !== '' && s[k] != null ? fmtN(num(s[k])) : ph[k] || '');
   const vals = setFields(ex.logging).map(v).filter(Boolean);
   const full = vals.length === setFields(ex.logging).length;
   // 0.23: with nothing to log the main button says what to do first, and opens the console on that field
   const miss = setFields(ex.logging).find(k => !v(k));
-  return `<div class="cta-dock wk"><button class="btn primary block" data-a="dock-log" data-i="${it.id}" data-s="${s.id}">${full ? I.check : ''}<span>${full ? esc(t('conLog', setTag(it, s))) + ' · ' + esc(vals.join(' × ')) : esc(t('conEnter', String(fieldUnit(miss, ex.logging) || '').toLowerCase(), setTag(it, s)))}</span></button></div>`;
+  const warm = s.kind === 'warmup' && !ask ? `<button class="btn block sub" data-a="skip-warm" data-i="${it.id}">${esc(t('skipWarm'))}</button>` : '';
+  return `<div class="cta-dock wk">${ask}${warm}<button class="btn primary block" data-a="dock-log" data-i="${it.id}" data-s="${s.id}">${full ? I.check : ''}<span>${full ? esc(t('conLog', setTag(it, s))) + ' · ' + esc(vals.join(' × ')) : esc(t('conEnter', String(fieldUnit(miss, ex.logging) || '').toLowerCase(), setTag(it, s)))}</span></button></div>`;
 }
 function exCollapsed(it) { const c = S.col && S.col[it.id]; if (c != null) return c; return it.sets.length > 0 && it.sets.every(x => x.done) && !(S.con && S.con.i === it.id); }
 
@@ -2799,6 +2877,12 @@ function vProgress() {
   const seg = journalTabs(pg.tab);
   return `<main class="screen">${topbar()}${resumeBanner()}<h1 class="mid">${esc(t('journal'))}</h1>${seg}${pg.tab === 'body' ? vBody() : pg.tab === 'runs' ? vRuns() : vStrength()}</main>`;
 }
+/* change over a window: the best of its last 3 weeks against the best of its first 3, so one light day does not flip the sign */
+function trend(pts) {
+  if (pts.length < 2) return null;
+  const a = pts[0].x, b = pts[pts.length - 1].x, W = 21 * DAY, top = l => Math.max(...l.map(p => p.y));
+  return b - a < 2 * W ? pts[pts.length - 1].y - pts[0].y : top(pts.filter(p => p.x >= b - W)) - top(pts.filter(p => p.x <= a + W));
+}
 function spark(pts) {
   if (pts.length < 2) return '<span class="spark"></span>';
   const W = 64, H = 28, ys = pts.map(p => p.y), lo = Math.min(...ys), hi = Math.max(...ys), k = hi - lo || 1;
@@ -2817,12 +2901,12 @@ function vStrength() {
     const last = series.length ? series[series.length - 1].y : null;
     
     const evs = prEvents(pg.exId).slice().reverse();
-    const rng = pg.range || 'all', from = rng === 'all' ? -Infinity : now() - (rng === '3' ? 91 : 365) * DAY, inR = series.filter(p => p.x >= from), pts = inR.length ? inR : series.slice(-1);
+    const rng = pg.range || '3', from = rng === 'all' ? -Infinity : now() - (rng === '3' ? 91 : 365) * DAY, inR = series.filter(p => p.x >= from), pts = inR.length ? inR : series.slice(-1);
     const span = series.length > 1 && now() - series[0].x > 91 * DAY; // no point in a range switch on a few weeks of data
     const chips = span ? `<div class="chips seg1" role="group" aria-label="${esc(t('chartRange'))}">${[['3', 'r3m'], ['12', 'r12m'], ['all', 'rAll']].map(([v, k]) => `<button class="chip ${rng === v ? 'on' : ''}" data-a="prog-range" data-v="${v}" aria-pressed="${rng === v}">${esc(t(k))}</button>`).join('')}</div>` : '';
-    const delta = pts.length > 1 ? last - pts[0].y : null;
+    const delta = trend(pts);
     const head = series.length
-      ? `<div class="headline"><div class="eyebrow">${esc(exName(pg.exId))} · ${esc(t('lastE1rm'))}</div><div class="big">${esc(fmtN(Math.round(last * 10) / 10))} <small>kg</small></div>${delta == null ? '' : `<div class="sub">${esc(t('progSince', fmtDate(pts[0].x, { day: 'numeric', month: 'short' }), (delta >= 0 ? '+' : '−') + fmtN(Math.abs(Math.round(delta * 10) / 10))))}</div>`}</div>`
+      ? `<div class="headline"><div class="eyebrow">${esc(exName(pg.exId))} · ${esc(t('lastE1rm'))}</div><div class="big">${esc(fmtN(Math.round(last * 10) / 10))} <small>kg</small></div>${delta == null ? '' : `<div class="sub">${esc(t('progSince', fmtDate(pts[0].x, { day: 'numeric', month: 'short' }), (delta >= 0 ? '+' : '−') + fmtN(Math.abs(Math.round(delta * 10) / 10))))}${pts[pts.length - 1].x - pts[0].x >= 42 * DAY ? ` · ${esc(t('trendHint'))}` : ''}</div>`}</div>`
       : `<h2>${esc(exName(pg.exId))}</h2>`;
     const prBody = evs.length ? `<div class="card">${evs.slice(0, 20).map(e => `<div class="row"><span class="grow"><span class="name">${esc(fmtEntry(ex, e))}</span><br><span class="meta">${esc(prLabel(e.types))}</span></span><span class="meta">${esc(fmtDate(e.sesAt, { day: 'numeric', month: 'short' }))}</span></div>`).join('')}</div>` : `<div class="muted small">${esc(t('noPrYet'))}</div>`;
     exBlock = `${head}${chips}
@@ -2831,9 +2915,9 @@ function vStrength() {
       ${disc('prList', t('prList'), prBody, evs.length ? String(evs.length) : '')}`;
   } else exBlock = `<div class="empty">${esc(t('strengthEmpty'))}</div>`; // 0.23: say what will appear here and when
   // 0.24: every lift with its own line and 12-week change, instead of a sideways row of names
-  const lim = pg.all ? exs.length : 8;
-  const lifts = exs.length ? `<h2 class="grp-h">${esc(t('allLifts'))}</h2><div class="card lifts">${exs.slice(0, lim).map(id => { const se = e1rmSeries(id), l = se.length ? se[se.length - 1].y : null, w12 = se.filter(p => p.x >= now() - 84 * DAY), d = w12.length > 1 ? Math.round((l - w12[0].y) * 10) / 10 : null;
-    return `<button class="list-btn row ${id === pg.exId ? 'on' : ''}" data-a="prog-ex" data-v="${esc(id)}" aria-pressed="${id === pg.exId}"><span class="grow"><span class="name nm">${esc(exName(id))}</span><span class="meta">${l == null ? '–' : `e1RM ${esc(fmtN(Math.round(l * 10) / 10))} kg`}</span></span>${spark(se.slice(-16))}<span class="dv ${d > 0 ? 'up' : ''}">${d == null ? '' : `${d > 0 ? '+' : d < 0 ? '−' : ''}${esc(fmtN(Math.abs(d)))}<small>${esc(t('change12'))}</small>`}</span></button>`; }).join('')}</div>
+  const lim = pg.all ? exs.length : 8, lr = pg.range || '3', lf = lr === 'all' ? -Infinity : now() - (lr === '3' ? 91 : 365) * DAY; // same window and same rule as the headline
+  const lifts = exs.length ? `<h2 class="grp-h">${esc(t('allLifts'))}</h2><div class="card lifts">${exs.slice(0, lim).map(id => { const se = e1rmSeries(id), l = se.length ? se[se.length - 1].y : null, tr = trend(se.filter(p => p.x >= lf)), d = tr == null ? null : Math.round(tr * 10) / 10;
+    return `<button class="list-btn row ${id === pg.exId ? 'on' : ''}" data-a="prog-ex" data-v="${esc(id)}" aria-pressed="${id === pg.exId}"><span class="grow"><span class="name nm">${esc(exName(id))}</span><span class="meta">${l == null ? '–' : `e1RM ${esc(fmtN(Math.round(l * 10) / 10))} kg`}</span></span>${spark(se.slice(-16))}<span class="dv ${d > 0 ? 'up' : ''}">${d == null ? '' : `${d > 0 ? '+' : d < 0 ? '−' : ''}${esc(fmtN(Math.abs(d)))}<small>${esc(t(lr === '3' ? 'r3m' : lr === '12' ? 'r12m' : 'rAll').toLowerCase())}</small>`}</span></button>`; }).join('')}</div>
     ${exs.length > lim ? `<button class="btn block" data-a="prog-ex-pick">${esc(t('otherExercise'))}</button>` : ''}` : '';
   const vol = rollingVolume(pg.week);
   const maxV = vol.length ? Math.max(...vol.map(v => v[1])) : 1;
@@ -3422,7 +3506,8 @@ function drawSheet() {
       <div class="grid2">${fld('st-restC', t('defaultRestC'), st.restC)}${fld('st-restI', t('defaultRestI'), st.restI)}${fld('st-increment', t('increment'), fmtN(st.increment))}${fld('st-backoffPct', t('defaultBackoff'), st.backoffPct)}</div>
       ${'wakeLock' in navigator ? `<div><label>${esc(t('wakeSet'))}</label><div class="chips seg1"><button class="chip ${st.wake !== false ? 'on' : ''}" data-a="set-flag" data-k="wake" data-v="1">${esc(t('wakeOn'))}</button><button class="chip ${st.wake === false ? 'on' : ''}" data-a="set-flag" data-k="wake" data-v="0">${esc(t('wakeOff'))}</button></div></div>` : `<div class="muted small">${esc(t('wakeNo'))}</div>`}
       <button class="btn block" data-a="gear-open">${esc(t('gearTitle'))}</button><button class="btn block" data-a="plates-open" data-v="">${esc(t('plateCalc'))}</button>`;
-    const sound = `<div><label>${esc(t('sounds'))}</label><div class="chips seg1"><button class="chip ${st.sound !== false ? 'on' : ''}" data-a="sound" data-v="1">${esc(t('on'))}</button><button class="chip ${st.sound === false ? 'on' : ''}" data-a="sound" data-v="0">${esc(t('off'))}</button></div></div>
+    const alarm = !NATIVE ? '' : `<div><label>${esc(t('alarmSet'))}</label><div class="muted small">${esc(st.sound === false ? t('alarmMuted') : _restPerm ? t('alarmOn') : S._alarmPerm === 'denied' ? t('alarmSys') : t('alarmOff'))}</div>${st.sound !== false && !_restPerm && S._alarmPerm !== 'denied' ? `<button class="btn small" data-a="alarm-ask">${esc(t('alarmAsk'))}</button>` : ''}</div>`;
+    const sound = alarm + `<div><label>${esc(t('sounds'))}</label><div class="chips seg1"><button class="chip ${st.sound !== false ? 'on' : ''}" data-a="sound" data-v="1">${esc(t('on'))}</button><button class="chip ${st.sound === false ? 'on' : ''}" data-a="sound" data-v="0">${esc(t('off'))}</button></div></div>
       <div><label>${esc(t('soundVol'))}</label><div class="chips seg1">${['low', 'mid', 'high'].map(v => `<button class="chip ${(st.vol || 'high') === v ? 'on' : ''}" data-a="vol" data-v="${v}">${esc(t('vol' + v[0].toUpperCase() + v.slice(1)))}</button>`).join('')}</div></div>
       <div><label>${esc(t('audioMode'))}</label><div class="chips seg1"><button class="chip ${!loudAudio() ? 'on' : ''}" data-a="audio-mode" data-v="mix">${esc(t('audioMix'))}</button><button class="chip ${loudAudio() ? 'on' : ''}" data-a="audio-mode" data-v="loud">${esc(t('audioLoud'))}</button></div><div class="small muted" style="margin-top:6px">${esc(t('audioModeD'))}</div></div>
       <button class="btn block" data-a="sound-test">${esc(t('soundTest'))}</button><div class="small muted">${esc(t('soundHint'))}</div>`;
@@ -3430,7 +3515,7 @@ function drawSheet() {
       <div><label>${esc(t('flagsSet'))}</label>${onoff('flagsOn', st.flagsOn !== false)}</div>
       <div class="grid2">${fld('st-deloadEvery', t('deloadEverySet'), st.deloadEvery ?? 5)}${fld('st-regressPct', t('regressSet'), st.regressPct ?? 5)}${fld('st-fatigueCut', t('fatigueSet'), st.fatigueCut ?? 30)}</div>`;
     const data = `<div class="muted small">${esc(t('backupInfo'))}</div>
-      ${NATIVE ? `<div class="muted small"><b>${esc(t('autoBk'))}</b><br>${esc(st.autoBkErr ? t('autoBkErr') : st.autoBk ? t('autoBkOn', fmtDate(st.autoBk, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : t('autoBkWait'))} ${esc(t('autoBkNote'))}</div>` : ''}
+      ${NATIVE ? `<div class="vrow"><div class="grow"><div class="vl">${esc(t('autoBk'))}</div><div class="muted small">${esc(st.autoBkOff ? t('autoBkOffT') : st.autoBkErr ? t('autoBkErr') : st.autoBk ? t('autoBkOn', fmtDate(st.autoBk, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : t('autoBkWait'))} ${esc(t('autoBkHas'))} ${esc(t('autoBkNote'))}</div></div><button class="switch ${st.autoBkOff ? '' : 'on'}" role="switch" aria-checked="${!st.autoBkOff}" aria-label="${esc(t('autoBk'))}" data-a="auto-bk"><span></span></button></div>` : ''}
       <div class="muted small">${esc(t('lastBackupLbl'))}: ${st.lastBackup ? esc(fmtDate(st.lastBackup, { day: 'numeric', month: 'short', year: 'numeric' })) : esc(t('neverBackup'))}${S._persisted != null ? ' · ' + esc(S._persisted ? t('persistOk') : t('persistNo')) : ''}</div>
       ${window.REPSMITH_DATA ? '' : `<button class="btn block" data-a="export">${esc(t('exportBtn'))}</button>`}
       <button class="btn block" data-a="export-copy">${esc(t('copyBtn'))}</button>
@@ -3718,8 +3803,8 @@ const saveActive = () => persist('active');
 const A = {
   nav: el => go(el.dataset.v),
   settings: () => openSheet({ type: 'settings' }),
-  'sheet-close': () => { if (S.sheet && S.sheet.type === 'mediaEdit') { A['media-done'](); return; } if (S.sheet && (S.sheet.type === 'why' || S.sheet.type === 'weeks' || S.sheet.type === 'confirm') && S.sheet.back) openSheet(S.sheet.back); else closeSheet(); },
-  scrim: (el, ev) => { if (ev.target === el) closeSheet(); },
+  'sheet-close': () => { if (S.sheet && S.sheet.type === 'mediaEdit') { A['media-done'](); return; } if (S.sheet && (S.sheet.type === 'why' || S.sheet.type === 'weeks' || S.sheet.type === 'confirm') && S.sheet.back) openSheet(S.sheet.back); else dismissSheet(); },
+  scrim: (el, ev) => { if (ev.target === el) dismissSheet(); },
   'confirm-yes': () => { const f = S._onYes; closeSheet(); if (f) f(); },
   'pop-pick': el => { const f = S.pop && S.pop.handlers && S.pop.handlers[el.dataset.v]; const a = S._popAnchor; closePop(); if (f) f(); if (!S.pop && a && document.contains(a)) a.focus({ preventScroll: true }); },
   'day-toggle': el => { const [tp, d] = tplDay(el.dataset.d); if (!d) return; const open = S.planOpen || (S.planOpen = {}); const di = tp.days.indexOf(d); const cur = open[d.id] != null ? open[d.id] : di === 0; open[d.id] = !cur; render(); },
@@ -3739,7 +3824,8 @@ const A = {
       ...tp.days.filter(x => x.id !== cur).map(x => ({ id: 'd_' + x.id, label: x.name })),
       ...(d ? [{ id: 'skip', label: t('skipToday', d.name) }] : []), { id: 'view', label: t('planView') }, { id: 'free', label: t('emptyWorkout') }], handlers });
   },
-  'dock-log': el => { const it = findItem(el.dataset.i); const s = it && it.sets.find(x => x.id === el.dataset.s); if (!s) return;
+  'dock-log': el => { if (Date.now() - (S._logAt || 0) < 700) return; // the button already names the next set: a double tap must not log it too
+    const it = findItem(el.dataset.i); const s = it && it.sets.find(x => x.id === el.dataset.s); if (!s) return;
     const ph = setPh(it, it.sets.indexOf(s)); const ex = S.ex.get(it.exId) || { logging: 'W' };
     if (!setFields(ex.logging).every(k => (s[k] !== '' && s[k] != null) || ph[k])) { A['con-open']({ dataset: { i: it.id, s: s.id, k: setFields(ex.logging)[0] } }); return; }   // nothing to log yet: open the console
     A['set-done']({ dataset: { i: it.id, s: s.id } }); },
@@ -3956,7 +4042,7 @@ const A = {
     if (s.done && S._doneTap && S._doneTap.id === s.id && Date.now() - S._doneTap.t < 600) return; // 0.23: a fast double tap does not undo the set
     if (!s.done && !setReady(it, s)) { A['con-open']({ dataset: { i: it.id, s: s.id, k: setFields((S.ex.get(it.exId) || {}).logging)[0] } }); return; } // nothing to log yet: open the console
     if (!s.done && !el._oddChecked) { oddGuard(it, s, () => A['set-done']({ dataset: el.dataset, _oddChecked: true })); return; }
-    if (!s.done) { completeSet(it, s); S._doneTap = { id: s.id, t: Date.now() }; } else { s.done = false; s.pr = []; if (S.timer && S._doneTap && S._doneTap.id === s.id) stopTimer(); }
+    if (!s.done) { completeSet(it, s); S._doneTap = { id: s.id, t: Date.now() }; } else { s.done = false; s.pr = []; S._ask = null; if (S.timer && S._doneTap && S._doneTap.id === s.id) stopTimer(); }
     if (s.done && S.con) { S.con = conNext(it, s); }
     let advance = null;
     if (focusOn() && s.done && it.sets.every(x => x.done)) { const nx = S.active.items.find(x => x !== it && x.sets.some(y => !y.done)); if (nx) { S.focusId = nx.id; advance = nx.id; } }
@@ -4152,6 +4238,23 @@ const A = {
   'run-bar': el => {
     const w = RUNBARS[+el.dataset.v], tip = $('#runbar-tip'); if (!w || !tip) return;
     tip.textContent = `${t('runWeekOf', fmtDate(w.start, { day: 'numeric', month: 'short' }))}: ${fmtKmL(w.distM)} km${w.n ? ` · ${w.n}×` : ''}`;
+  },
+  'alarm-ask': () => { S.settings.restAsked = true; persist('settings'); restAlarmCheck(true).then(() => { if (S.sheet && S.sheet.type === 'settings') renderSheet(); }); },
+  'auto-bk': () => { if (S.settings.autoBkOff) delete S.settings.autoBkOff; else S.settings.autoBkOff = true; persist('settings'); renderSheet(); },
+  'ask-rpe': el => {
+    const q = S._ask; S._ask = null; const it = q && findItem(q.i), x = it && it.sets.find(y => y.id === q.s); if (!x) { render(); return; }
+    if (el.dataset.v) {
+      const k = it.sets.indexOf(x), both = x.side === 'R' && it.sets[k - 1] && it.sets[k - 1].side === 'L' && it.sets[k - 1].done && normRpe(it.sets[k - 1].rpe) == null ? [it.sets[k - 1], x] : [x];
+      const feel = el.dataset.v; let v = feel;
+      if (['easy', 'ok', 'hard'].includes(feel)) { const tg = +x.target.rpe; v = { easy: Math.max(5, tg - 2), ok: tg, hard: Math.min(10, tg + 1.5) }[feel]; both.forEach(y => { y.feel = feel; }); }
+      both.forEach(y => { y.rpe = String(normRpe(v)); y.pr = detectPR(it.exId, y); }); buzz(10); saveActive();
+    }
+    render();
+  },
+  'skip-warm': el => {
+    const it = findItem(el.dataset.i); if (!it) return; const before = it.sets.slice(); S.con = null;
+    it.sets = it.sets.filter(x => x.kind !== 'warmup' || x.done); saveActive(); render();
+    undoable(t('warmGone'), () => { const c = findItem(it.id); if (!c) return; c.sets = before; saveActive(); render(); });
   },
   'hist-more': () => { S.histN = (S.histN || 40) + 60; render(); },
   'prog-range': el => { S.prog.range = el.dataset.v; render(); },
@@ -4742,7 +4845,8 @@ async function snapshotUndo(reason) {
 }
 async function applyBackup(o) {
   const arr = v => (Array.isArray(v) ? v : []), obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-  S.settings = { ...S.settings, ...obj(o.settings) };
+  const inS = { ...obj(o.settings) }; for (const k of ['bkFile', 'autoBk', 'autoBkErr', 'restAsked']) delete inS[k]; // these belong to this phone, not to the backup
+  S.settings = { ...S.settings, ...inS }; delete S.settings.bkFile;
   S.templates = arr(o.templates).filter(tp => tp && Array.isArray(tp.days));
   S.sessions = arr(o.sessions).filter(x => x && Array.isArray(x.items));
   S.notes = obj(o.notes); S.customExercises = arr(o.customExercises);
@@ -4858,7 +4962,7 @@ document.addEventListener('click', ev => {
   if (!el) return;
   const fn = A[el.dataset.a];
   if (!fn) return;
-  if (el.dataset.a === 'scrim') { if (ev.target === el) closeSheet(); return; }
+  if (el.dataset.a === 'scrim') { if (ev.target === el) dismissSheet(); return; }
   if (el.dataset.a === 'chart-tap') { chartTap(el, ev); return; }
   const pd = S._pdAt; if (pd && pd.a === el.dataset.a && pd.v === (el.dataset.v || '') && Date.now() - pd.t < 800) { S._pdAt = null; return; } // already handled on touch-down
   fn(el, ev);
@@ -4878,6 +4982,7 @@ document.addEventListener('focusin', ev => {
 });
 document.addEventListener('input', ev => {
   const el = ev.target; const f = el.dataset.f;
+  if (S.sheet && el.closest && el.closest('#sheet')) S.sheet._typed = true;
   if (!f) return;
   if (el.dataset.san) { const cv = el.dataset.san === 'int' ? cleanInt(el.value) : el.dataset.san === 'list' ? el.value.replace(/[^0-9.,;\-\/ ]/g, '') : el.dataset.san === 'reps' ? el.value.replace(/[^0-9+\-]/g, '') : cleanDec(el.value); if (cv !== el.value) el.value = cv; }
   if (f === 'media-cap' && S.sheet && S.sheet.type === 'mediaEdit') { const m = S.media[S.sheet.exId] || (S.media[S.sheet.exId] = { imgs: [], links: [], cap: '' }); m.cap = el.value.slice(0, 200); return; }
@@ -4938,13 +5043,13 @@ document.addEventListener('change', ev => {
   } else if (el.id && el.id.startsWith('st-')) readSettingsFields();
 });
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape' && S.sheet) closeSheet();
+  if (ev.key === 'Escape' && S.sheet) dismissSheet();
   if (ev.key === 'Enter' && ev.target.matches('.set input')) {
     const all = [...document.querySelectorAll('.set input')]; const i = all.indexOf(ev.target);
     if (all[i + 1]) { ev.preventDefault(); all[i + 1].focus(); }
   }
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.active) saveActive(); restAlarm(document.visibilityState === 'hidden'); syncWake(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.active) saveActive(); if (appHidden()) restAlarm(true); else { restAlarm(false); restAlarmCheck(); } syncWake(); });
 
 /* ---------- boot ---------- */
 /* the start screen (splash.js) leaves when this init AND its animation are both done; a failed init still lets the animation finish */
@@ -4968,7 +5073,8 @@ async function boot() {
   document.documentElement.lang = S.settings.lang;
   document.body.classList.toggle('calm', S.settings.calm === true);
   applyTheme();
-  if (S.active) { S.view = 'workout'; const r = S.active.rest; if (r && r.endAt > now()) { S.timer = { endAt: r.endAt, total: r.total, fired: false, lastTick: null }; restAlarmReady(); } else delete S.active.rest; }
+  if (S.active) { S.view = 'workout'; const r = S.active.rest; if (r && r.endAt > now()) { S.timer = { endAt: r.endAt, total: r.total, fired: false, lastTick: null }; } else delete S.active.rest; }
+  restAlarm(false); restAlarmCheck(); // an alarm left by a killed app must not ring over the open one
   try { if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(v => { S._persisted = v; }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(v => { S._persisted = !!v; }).catch(() => {}); } catch (e) {}
   render(); S._booted = true; Back.cur = (history.state && history.state.rs) || 0; Back.sync();
   if (!S.settings.ui021) { if (S.settings.focus === false) delete S.settings.focus; S.settings.ui021 = true; persist('settings'); }
@@ -5006,15 +5112,20 @@ function crash(err) {
     <details><summary>${esc(tt('crashDetails'))}</summary><pre>${esc(msg)}</pre></details></div>`;
   el.hidden = false; document.body.style.overflow = 'hidden';
   const f = el.querySelector('.btn'); if (f) f.focus();
+  Back.sync();
 }
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-crash]'); if (!b) return;
   ev.stopPropagation(); ev.preventDefault();
   if (b.dataset.crash === 'reload') { location.reload(); return; }
+  crashBack();
+}, true);
+function crashOpen() { const el = document.getElementById('crash'); return !!el && !el.hidden; }
+function crashBack() {
   const el = document.getElementById('crash'); if (el) el.hidden = true;
   document.body.style.overflow = '';
   try { S.sheet = null; renderSheet(); go(S.active ? 'workout' : 'today'); } catch (e) { crash(e); }
-}, true);
+}
 window.addEventListener('error', ev => { if (ev.target && ev.target !== window) return; crash(ev.error || (ev.message && ev.message !== 'Script error.' ? new Error(ev.message) : null)); });
 window.addEventListener('unhandledrejection', ev => crash(ev.reason));
 window.RepsmithCrash = crash;
