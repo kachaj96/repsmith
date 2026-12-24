@@ -3,6 +3,8 @@ _HERE = _os.path.dirname(_os.path.abspath(__file__)); _APP = _os.path.abspath(_o
 _OUT = _os.path.join(_tf.gettempdir(), "repsmith-shots"); _os.makedirs(_OUT, exist_ok=True)
 import subprocess, sys, time, os
 from playwright.sync_api import sync_playwright
+import _nosplash  # noqa: F401  (the start animation is tested in e2e_splash.py)
+from _nosplash import con_log, con_field
 SH = _OUT; os.makedirs(SH, exist_ok=True)
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8771", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 errs = []; P = F = 0
@@ -39,8 +41,8 @@ try:
     i0 = it["days"][0]["items"][0]
     ok(i0["sets"] == 4 and i0["reps"] == "5" and i0["rest"] == 120 and i0["rpe"] is None and not i0.get("pct"), f"saved simple item {i0['sets']}x{i0['reps']} rest {i0['rest']} rpe {i0['rpe']}")
     meta = p.locator("button[data-a=edit-item] .meta").first.inner_text()
-    ok(meta == "4 × 5 · 120 s", f"row meta without method/RPE: {meta!r}")
-    ok("Tryb prosty" in p.locator("main").inner_text(), "plan shows Tryb prosty")
+    ok(meta == "4 serie · 2 min", f"row meta without method/RPE: {meta!r}")
+    click(p, "button[data-a=plan-menu]"); ok("Przełącz na tryb zaawansowany" in p.locator(".sheet").inner_text(), "0.21: the plan menu says the plan is simple"); click(p, "button[data-a=sheet-close]")
     # second exercise: range default
     click(p, "button[data-a=day-add-ex]"); p.fill("#pickq", "curl"); p.wait_for_timeout(150); click(p, "#picklist button >> nth=0")
     ok(p.locator("button[data-a=tg-mode][data-v=range].on").count() == 1, "default isolation exercise is a range")
@@ -51,12 +53,15 @@ try:
     p.wait_for_selector(".ex-card")
     c0 = p.locator(".ex-card").first
     for j in range(c0.locator(".set").count()):
-        s = c0.locator(".set").nth(j); s.locator("input[data-k=weight]").fill("100"); s.locator("input[data-k=reps]").fill("5"); s.locator("button.check").click(); p.wait_for_timeout(60)
+        s = c0.locator(".set").nth(j); s.locator("button.fv[data-k=weight]").click()
+        for k in "100": p.locator(f'#con button[data-a=con-key][data-v="{k}"]').click()
+        con_field(p, "reps"); p.locator('#con button[data-a=con-key][data-v="5"]').click()
+        con_log(p); p.wait_for_timeout(60)
     click(p, "button[data-a=finish]"); click(p, "button[data-a=summary-save]"); p.wait_for_timeout(300)
     click(p, "button[data-a=nav][data-v=today]"); click(p, "button[data-a=start-day]")
     if p.locator("button[data-a=ready-pick]").count(): click(p, "button[data-a=ready-pick][data-v='']")
     p.wait_for_selector(".ex-card")
-    sg = p.locator(".ex-card").first.locator(".sug").inner_text()
+    sg = p.locator(".ex-card").first.locator(".goal").inner_text()
     ok("105 kg" in sg, f"simple plan: automatic progression works (P2): {sg}")
     click(p, "button[data-a=discard]"); click(p, "button[data-a=confirm-yes]")
     # turn off auto suggestions
@@ -66,17 +71,17 @@ try:
     click(p, "button[data-a=nav][data-v=today]"); click(p, "button[data-a=start-day]")
     if p.locator("button[data-a=ready-pick]").count(): click(p, "button[data-a=ready-pick][data-v='']")
     p.wait_for_selector(".ex-card")
-    ok(p.locator(".ex-card").first.locator(".sug").count() == 0 or "105" not in p.locator(".ex-card").first.locator(".sug").inner_text(), "auto-suggest off: no load suggestion")
+    ok(p.locator(".ex-card").first.locator(".goal").count() == 0 or "105" not in p.locator(".ex-card").first.locator(".goal").inner_text(), "auto-suggest off: no load suggestion")
     click(p, "button[data-a=discard]"); click(p, "button[data-a=confirm-yes]")
     # switch to advanced through plan menu, item keeps data
     click(p, "button[data-a=nav][data-v=plans]"); click(p, "button[data-a=open-plan] >> nth=-1")
     click(p, "button[data-a=plan-menu]"); click(p, "button[data-a=menu-pick][data-v=mode]")
-    ok("Tryb zaawansowany" in p.locator("main").inner_text(), "menu switches to advanced")
+    ok(p.evaluate("() => window.Repsmith.S.templates.at(-1).mode") == "advanced", "menu switches to advanced")
     click(p, "button[data-a=edit-item] >> nth=0")
     ok(p.locator("button[data-a=ef-mode]").count() == 3 and p.locator("#it-sets").input_value() == "4", "advanced sheet shows all, data kept")
     click(p, "button[data-a=sheet-close]")
-    click(p, "button[data-a=plan-mode]")
-    ok("Tryb prosty" in p.locator("main").inner_text(), "chip toggles back to simple")
+    click(p, "button[data-a=plan-menu]"); click(p, "button[data-a=menu-pick][data-v=mode]")
+    ok(p.evaluate("() => window.Repsmith.S.templates.at(-1).mode") == "simple", "0.21: the plan menu switches back to simple")
     # advanced item opened in simple plan: hidden-advanced note, nothing lost
     p.evaluate("() => { const R = window.Repsmith; const it = R.S.templates.at(-1).days[0].items[0]; it.method = 'P1'; it.scheme = 'topback'; it.rpe = 8; it.rpeMax = 8; it.backoffReps = '6-8'; delete it.noprog; R.persist('templates'); R.render(); }")
     click(p, "button[data-a=edit-item] >> nth=0")

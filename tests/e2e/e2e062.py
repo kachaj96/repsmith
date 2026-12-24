@@ -3,6 +3,8 @@ _HERE = _os.path.dirname(_os.path.abspath(__file__)); _APP = _os.path.abspath(_o
 _OUT = _os.path.join(_tf.gettempdir(), "repsmith-shots"); _os.makedirs(_OUT, exist_ok=True)
 import subprocess, sys, time, os, json
 from playwright.sync_api import sync_playwright
+import _nosplash  # noqa: F401  (the start animation is tested in e2e_splash.py)
+from _nosplash import con_log, con_field
 SH = _OUT; os.makedirs(SH, exist_ok=True)
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8769", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 errs = []; P = 0; F = 0
@@ -20,7 +22,7 @@ try:
     ctx = b.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2, locale="pl-PL", has_touch=True)
     p = ctx.new_page()
     p.on("pageerror", lambda e: errs.append(str(e))); p.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
-    p.goto("http://localhost:8769/index.html"); p.wait_for_selector("text=Dobierz plan")
+    p.goto("http://localhost:8769/index.html"); p.wait_for_selector("text=Dobierz plan"); p.evaluate("() => { window.Repsmith.S.settings.focus = false; }")  # 0.21: focus mode is the default; this test reads every card
 
     # --- normalization unit checks in page
     cases = p.evaluate("""() => { const R = window.Repsmith; const nt = (v, id) => R.normTarget(v, id || 'squat', 'DEF');
@@ -38,7 +40,7 @@ try:
           if (err || JSON.stringify(sh.item) !== JSON.stringify(it)) bad.push(['sheet', pl.id, it.exId, err, JSON.stringify(it), JSON.stringify(sh.item)]);
         } }
       return { n: R.CD.plans.length, bad: bad.slice(0, 5), nb: bad.length }; }""")
-    ok(rt["n"] == 28 and rt["nb"] == 0, f"28 library plans (25 + 3 blocks) round-trip unchanged: {rt}")
+    ok(rt["n"] == 30 and rt["nb"] == 0, f"30 library plans (25 + 4 blocks + the bench wave) round-trip unchanged: {rt}")
 
     # --- adopt HEAVY-3, open plan editor
     click(p, "button[data-a=nav][data-v=plans]"); click(p, "button[data-a=nav][data-v=planlib]")
@@ -88,7 +90,7 @@ try:
     it0 = p.evaluate("() => { const tp = window.Repsmith.S.templates.at(-1); return tp.days[0].items[0]; }")
     ok(it0["reps"] == "5+" and it0["pct"] == 80 and it0["rpe"] is None and it0["method"] == "P2" and it0["scheme"] == "straight", f"saved: {it0['reps']} {it0.get('pct')} {it0['method']}")
     meta = p.locator("button[data-a=edit-item] .meta").first.inner_text()
-    ok("5+" in meta and "@80%" in meta, f"plan row shows target: {meta}")
+    ok("serie" in meta and "@" not in meta, f"0.21: plan row shows the sets, the target is in the settings: {meta}")
 
     # second item: RPE range
     click(p, "button[data-a=edit-item] >> nth=1")
@@ -120,7 +122,7 @@ try:
     click(p, "button[data-a=sheet-close]")
 
     # time-based exercise: time modes, no AMRAP, no pct
-    p.evaluate("""() => { const R = window.Repsmith; const tp = R.S.templates.at(-1); const it = R.defaultItem('plank'); tp.days.at(-1).items.push(it); R.render(); }""")
+    p.evaluate("""() => { const R = window.Repsmith; const tp = R.S.templates.at(-1); const it = R.defaultItem('plank'); tp.days.at(-1).items.push(it); R.S.planOpen = Object.assign(R.S.planOpen || {}, { [tp.days.at(-1).id]: true }); R.render(); }""")
     click(p, "button[data-a=edit-item] >> nth=-1")
     tx = p.locator(".sheet").inner_text()
     ok("Zakres czasu" in tx and p.locator("button[data-a=tg-mode][data-v=amrap]").count() == 0 and p.locator("button[data-a=ef-mode][data-v=pct]").count() == 0, "plank: time modes only, no AMRAP, no %1RM")
@@ -136,15 +138,19 @@ try:
     if p.locator("button[data-a=ready-pick]").count(): click(p, "button[data-a=ready-pick][data-v='']")
     p.wait_for_selector(".ex-card")
     c0 = p.locator(".ex-card").first
-    sug = c0.locator(".sug").inner_text()
-    ok("120 kg × 5+" in sug and "80% z 1RM 150,5 kg" in sug, f"workout suggestion from %1RM: {sug}")
+    sug = c0.locator(".goal").inner_text()
+    ok("120 kg × 5+" in sug, f"workout suggestion from %1RM: {sug}")
+    click(p, "button.icon-btn[data-a=ex-info] >> nth=0"); why = p.locator(".sheet").inner_text()
+    ok("80% z 1RM 150,5 kg" in why, f"0.21: the reason is under (i): {why[:120]}")
+    click(p, "button[data-a=sheet-close]")
     ok(c0.locator(".set.is-top, .set").filter(has_text="AMRAP").count() == 3, "3 work sets tagged AMRAP")
     w0 = c0.locator(".set").filter(has_text="AMRAP").first
-    ok(w0.locator("input[data-k=weight]").get_attribute("placeholder") == "120" and w0.locator("input[data-k=reps]").get_attribute("placeholder") == "5", "placeholders 120 kg / 5 reps (numeric, not 5+)")
+    ok(w0.locator("button.fv[data-k=weight]").get_attribute("data-ph") == "120" and w0.locator("button.fv[data-k=reps]").get_attribute("data-ph") == "5", "placeholders 120 kg / 5 reps (numeric, not 5+)")
     ok(c0.locator("button[data-a=orm-open]").inner_text().strip() == "1RM 150,5 kg", "1RM chip on workout card")
     c1 = p.locator(".ex-card").nth(1)
-    rp = c1.locator(".set").filter(has_not_text="Rozgrz").first.locator("button.rpe-btn").inner_text()
-    ok(rp == "7,5-8,5", f"RPE range placeholder: {rp!r}")
+    wi = p.evaluate("() => window.Repsmith.S.active.items[1].sets.findIndex(x => x.kind !== 'warmup')")
+    rp = c1.locator(".set").nth(wi).locator("button.fv.rpe").inner_text()
+    ok(rp == "–", f"0.21: RPE stays empty until entered (the range is in the goal line): {rp!r}")
     p.screenshot(path=f"{SH}/04-workout.png", full_page=True); noov(p, "workout")
     # log AMRAP set by placeholder, check stored reps numeric
     w0.locator("button.check").click(); p.wait_for_timeout(150)
@@ -152,7 +158,8 @@ try:
     ok(s["weight"] == "120" and s["reps"] == "5", f"done set stored numeric: {s['weight']} x {s['reps']}")
     # change 1RM mid-workout -> suggestion updates
     click(p, "button[data-a=orm-open]"); p.locator("#orm-kg").fill("160"); click(p, "button[data-a=orm-save]")
-    ok("128 kg" in p.locator(".ex-card").first.locator(".sug").inner_text() or "127,5 kg" in p.locator(".ex-card").first.locator(".sug").inner_text(), "1RM change updates suggestion: " + p.locator(".ex-card").first.locator(".sug").inner_text())
+    g = p.locator(".ex-card").first.locator(".goal").inner_text()
+    ok("128 kg" in g or "127,5 kg" in g, "1RM change updates suggestion: " + g)
     click(p, "button[data-a=discard]"); click(p, "button[data-a=confirm-yes]")
 
     # --- backoff reps: same / fixed / range
@@ -168,7 +175,7 @@ try:
     ok("Górna granica" in p.locator(".sheet").inner_text(), "backoff 6-5 rejected")
     p.locator("#tg-bkhi").fill("8"); click(p, "button[data-a=item-save]")
     ok(p.evaluate("() => window.Repsmith.S.templates.at(-1).days[0].items[0].backoffReps") == "6-8", "backoff 6-8 saved")
-    ok("2×6-8" in p.locator("button[data-a=edit-item] .meta").first.inner_text(), "plan row shows 2×6-8: " + p.locator("button[data-a=edit-item] .meta").first.inner_text())
+    ok("3 serie" in p.locator("button[data-a=edit-item] .meta").first.inner_text(), "0.21: plan row shows top + 2 back-off = 3 sets: " + p.locator("button[data-a=edit-item] .meta").first.inner_text())
     click(p, "button[data-a=edit-item] >> nth=0")
     ok(p.locator("button[data-a=bk-mode][data-v=range].on").count() == 1 and p.locator("#tg-bkhi").input_value() == "8", "backoff range reopens in range mode")
     p.screenshot(path=f"{SH}/06-backoff.png", full_page=True); noov(p, "backoff sheet")
@@ -180,8 +187,9 @@ try:
     click(p, "button[data-a=nav][data-v=today]"); click(p, "button[data-a=start-day]")
     if p.locator("button[data-a=ready-pick]").count(): click(p, "button[data-a=ready-pick][data-v='']")
     p.wait_for_selector(".ex-card")
-    bo = p.locator(".ex-card").first.locator(".set").filter(has_text="Backoff").first
-    ok(bo.locator("input[data-k=reps]").get_attribute("placeholder") == "6", "workout backoff placeholder = lower end (6)")
+    bi = p.evaluate("() => window.Repsmith.S.active.items[0].sets.findIndex(x => x.kind === 'backoff')")
+    bo = p.locator(".ex-card").first.locator(".set").nth(bi)
+    ok(bo.locator("button.fv[data-k=reps]").get_attribute("data-ph") == "6", "workout backoff placeholder = lower end (6)")
     tr = p.evaluate("() => window.Repsmith.S.active.items[0].sets.find(x => x.kind === 'backoff').target.reps")
     ok(tr == "6-8", f"backoff target stored as range: {tr}")
     click(p, "button[data-a=discard]"); click(p, "button[data-a=confirm-yes]")

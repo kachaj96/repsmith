@@ -140,5 +140,9 @@ const v = C.windowVolume(T0 - day, T0 + day);
 eq([v.vol.CH, v.vol.TRI, v.all, v.easy], [1, 0.5, 2, 1], 'hard sets only (RPE 5 and warm-ups excluded), fractional secondary');
 eq(['low', 'eff', 'work', 'high'], [C.zone(3, { floor: 4, eff: 10, work: 20 }), C.zone(8, { floor: 4, eff: 10, work: 20 }), C.zone(15, { floor: 4, eff: 10, work: 20 }), C.zone(22, { floor: 4, eff: 10, work: 20 })], 'zones');
 
+/* 0.24.1: a top set without an effort rating holds the load, a rated one still moves it */
+{ const mk = rpe => [{ id: 'z', startedAt: 1e12, endedAt: 1e12 + 1, items: [{ exId: 'squat', sets: [{ kind: 'top', weight: '100', reps: '5', rpe, done: true }] }] }], keep = sessions;
+  const go = rpe => { sessions = mk(rpe); return C.suggest({ exId: 'squat', method: 'P1', scheme: 'topback', reps: '5', rpe: 8, rpeMax: 8, sets: 1 }, { before: 2e12 }); };
+  eq([go('').load, go('').why], [100, 'noRpe'], 'P1 without RPE holds'); eq(go('8').why, 'up', 'P1 at target RPE goes up'); eq(go('10').why, 'down5', 'P1 far over target goes down'); sessions = keep; }
 console.log(`engine tests: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

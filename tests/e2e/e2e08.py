@@ -1,5 +1,6 @@
 import os as _os, tempfile as _tf, subprocess, sys, time
 from playwright.sync_api import sync_playwright
+import _nosplash  # noqa: F401  (the start animation is tested in e2e_splash.py)
 _APP = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", ".."))
 _OUT = _os.path.join(_tf.gettempdir(), "repsmith-shots"); _os.makedirs(_OUT, exist_ok=True)
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8776", "-d", _APP], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
@@ -113,7 +114,7 @@ try:
     # ---------- strength block from the library ----------
     click(p, "button[data-a=nav][data-v=plans]"); click(p, "button[data-a=nav][data-v=planlib]")
     click(p, "button[data-a=plib-goal][data-v=Peak]")
-    ok(p.locator("button[data-a=plib-open]").count() == 3, "library: 3 strength blocks")
+    ok(p.locator("button[data-a=plib-open]").count() == 4, "library: 4 strength blocks")
     click(p, "button[data-a=plib-open][data-v=PEAK-12]")
     tx = main(p)
     ok("1RM" in tx and p.locator("button[data-a=pw-pick]").count() == 12 and p.locator("button[data-a=pw-pick].dl").count() == 2, "preview: 1RM note, 12 week chips, 2 deloads")
