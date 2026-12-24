@@ -53,6 +53,22 @@ Od v0.11.1 obie aplikacje wdrażają Smith Design System v1 (`smith-design-syste
 
 Od v0.11.0 Repsmith jest w jednej rodzinie z Runsmith: ten sam kafel ikony i grubość linii, karty, sprężyste animacje i jasny lub ciemny motyw zgodnie z telefonem. Od v0.19.0 ma własny system: Barlow (pliki w `fonts/`, bez sieci), akcent oliwkowy.
 
+## Zmiany w v0.24.0
+
+Łączy 0.22.0 i 0.23.0 w jedną wersję i dokłada to, czego brakowało w codziennym użyciu.
+
+- Przycisk i gest „wstecz” na Androidzie zamyka to, co jest na wierzchu (menu, arkusz, klawiaturę, podekran), zamiast wychodzić z aplikacji. Z ekranu Dziś aplikacja schodzi w tło. Działa w PWA i w APK.
+- APK: koniec przerwy dzwoni także przy zablokowanym telefonie albo w innej aplikacji (alarm systemowy, aplikacja raz pyta o zgodę na powiadomienia). W PWA system na to nie pozwala.
+- APK: po każdym treningu pełna kopia zapisuje się sama w Dokumenty/Repsmith, jeden plik na miesiąc. Zostaje po odinstalowaniu aplikacji. Nie zastępuje kopii poza telefonem, więc przypomnienie o niej zostaje.
+- Trwająca przerwa przeżywa zamknięcie aplikacji przez system.
+- Dziś: mięśnie dnia na sylwetce, tydzień dzień po dniu, przy każdym ćwiczeniu dzisiejszy ciężar i powtórzenia (ta sama liczba, którą pokaże trening).
+- Plany: aktywny plan pokazuje dni, datę ostatniego treningu i który dzień jest następny. „Dobierz plan” nie jest już głównym przyciskiem, gdy masz plan.
+- Dziennik: rytm z 12 tygodni, treningi pogrupowane po miesiącach z sumą, czas w minutach, tonaż, poprawna odmiana („15 serii”).
+- Siła: lista wszystkich ćwiczeń z linią i zmianą z 12 tygodni zamiast przewijanego rzędu nazw, zakres wykresu 3 miesiące / rok / całość.
+- Szybkość: ekran Siła liczył rekordy tak, że czas rósł z kwadratem historii.
+- Szukanie ćwiczeń bez polskich znaków i w dowolnej kolejności słów. Przy dodawaniu ćwiczenia najpierw te, które robisz najczęściej.
+- Poprawka: przełączniki segmentowe (np. Motyw, Język) nie zanikają już z prawej strony.
+
 ## Zmiany w v0.23.0
 
 Przebudowa po audycie UI (zasady ruchu Emila Kowalskiego + skill Impeccable).
@@ -64,10 +80,6 @@ Przebudowa po audycie UI (zasady ruchu Emila Kowalskiego + skill Impeccable).
 - Przerwa: większy licznik nad przyciskiem dolnym, toast zawsze nad dolnymi przyciskami.
 - Wygląd: minimalny rozmiar tekstu 12 px, nagłówki sekcji jako h2, plany pogrupowane według celu, licencje zwinięte w Ustawieniach, mapa ciała w bibliotece domyślnie wyłączona, pusty stan w Sile, czytelniejsze błędy importu i udostępniania.
 
-## Zmiany w v0.21.2
-
-- Poprawka: po zmianie ustawień ćwiczenia w planie (np. top set + back-off na zwykłe serie albo „Różne w każdej serii”) znikały poprzednie wyniki przy seriach. Seria była łączona z poprzednim treningiem tylko po typie (top, back-off, zwykła), a po zmianie układu typy się nie zgadzały. Teraz, gdy w poprzednim treningu nie ma serii tego typu, wynik jest brany po kolejności serii roboczych. Rozgrzewka dalej pasuje tylko do rozgrzewki. Historia w dzienniku nie była tracona.
-
 ## Zmiany w v0.22.0
 
 Wzorce UX z biblioteki designmotionhq (undo-ux, app-guard, bottom-sheets, empty-states), napisane od nowa w stylu Repsmith.
@@ -77,6 +89,10 @@ Wzorce UX z biblioteki designmotionhq (undo-ux, app-guard, bottom-sheets, empty-
 - Arkusze zamykasz przeciągnięciem w dół za uchwyt albo tytuł, tak samo jak krzyżykiem (niezapisane zmiany przepadają jak przy "Anuluj").
 - Puste ekrany mówią, co dalej: Historia i Postęp bez treningów mają "Zacznij trening", dzień planu bez ćwiczeń ma "Edytuj plan".
 - Poprawka: po cofnięciu usuniętej serii toast mówił "Import cofnięty".
+
+## Zmiany w v0.21.2
+
+- Poprawka: po zmianie ustawień ćwiczenia w planie (np. top set + back-off na zwykłe serie albo „Różne w każdej serii”) znikały poprzednie wyniki przy seriach. Seria była łączona z poprzednim treningiem tylko po typie (top, back-off, zwykła), a po zmianie układu typy się nie zgadzały. Teraz, gdy w poprzednim treningu nie ma serii tego typu, wynik jest brany po kolejności serii roboczych. Rozgrzewka dalej pasuje tylko do rozgrzewki. Historia w dzienniku nie była tracona.
 
 ## Zmiany w v0.21.1
 

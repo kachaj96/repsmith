@@ -62,7 +62,7 @@ try:
         # --- 2. Today
         main = p.locator("main").inner_text()
         ok("Upper 1" in p.locator(".hero h1").inner_text() and "5 ćwiczeń" in main and "Ten tydzień: 0 z 3" in main, f"{T} Today: day, count and week in words")
-        ok(p.locator(".td-row").count() == 5 and "2 serie" in main and "3 serie" in main and "×" not in p.locator(".card").first.inner_text(), f"{T} Today: names and number of sets, no plan notation")
+        ok(p.locator(".td-row").count() == 5 and "2 serie" in main and "3 serie" in main and "@" not in p.locator(".card").first.inner_text(), f"{T} Today: names, sets and today's load, no plan notation (0.24)")
         cta = p.locator(".cta-dock button[data-a=start-day]").bounding_box(); nav = p.locator(".nav").bounding_box()
         ok(cta and cta["y"] + cta["height"] <= nav["y"] + 1 and cta["height"] >= 48, f"{T} Zacznij trening docked right above the tabs, in view", str(cta))
         acc = p.evaluate(ACCENT); ok(acc == ["Zacznij trening"], f"{T} Today: the only accent is Zacznij trening", str(acc))

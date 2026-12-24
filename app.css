@@ -1422,3 +1422,62 @@ button.td-row > .meta { white-space: nowrap; flex: none; }
 .crash-card details { font-size: 13px; color: var(--muted); }
 .crash-card summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 .crash-card pre { white-space: pre-wrap; word-break: break-word; max-height: 30vh; overflow: auto; margin: 0; font-size: 12px; }
+
+/* ---------- 0.24 ---------- */
+/* segmented controls never fade out at the right edge: they fit, they do not scroll */
+.chips.seg1, .chips.wrap { -webkit-mask-image: none; mask-image: none; }
+.chips.seg1 { padding-right: 4px; }
+/* Today: the day, the muscles it hits, the week */
+.hero.with-map { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.hero-t { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
+.hero-t h1 { overflow-wrap: anywhere; }
+.bm-wrap.day { flex: none; width: 132px; }
+.bm-wrap.day .bodymap { width: 100%; }
+.bm-wrap.day .bm-lbl { display: none; }
+.wk7 { display: flex; flex-direction: column; gap: 8px; }
+.wk7-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.wd { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 60px; padding: 4px 0; background: none; border: 0; color: var(--muted); font: inherit; border-radius: var(--r-in); }
+.wd small { font-size: 12px; line-height: 1.2; }
+.wd i { font-style: normal; font-size: 14px; font-variant-numeric: tabular-nums; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--surface); }
+.wd.now small { color: var(--text); font-weight: 700; }
+.wd.now i { box-shadow: inset 0 0 0 2px var(--text); color: var(--text); font-weight: 700; }
+.wd.done i { background: var(--ok-soft); color: var(--ok); }
+.wd.done.now i { box-shadow: inset 0 0 0 2px var(--ok); }
+.wd.done i svg { width: 18px; height: 18px; }
+.td-row .tgt { display: block; margin-top: 2px; font-size: var(--t-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+/* Plans: the plan in use */
+.plan-now .name.big { font-size: 20px; line-height: 1.2; }
+.plan-now .name, .plan-now .meta, .hist .name, .hist .meta, .lifts .name, .lifts .meta { display: block; }
+.pn-day { min-height: 56px; }
+.pn-day .name { font-weight: 400; }
+.pn-day.next .name { font-weight: 700; }
+/* Log: rhythm, months */
+.rhythm { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.rh-h, .mon-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rh-h .meta, .mon-h .meta, .rh-x { font-size: var(--t-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+.rh-b { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+.rh-b span { display: flex; flex-direction: column; gap: 4px; }
+.rh-b i { height: 12px; border-radius: 4px; background: var(--field); }
+.rh-b i.on { background: color-mix(in srgb, var(--accent) 62%, var(--surface)); }
+.rh-b .now i.on { background: var(--accent); }
+.rh-x { display: flex; justify-content: space-between; margin-top: -4px; }
+.mon { display: flex; flex-direction: column; gap: 8px; }
+.mon-h { padding: 0 4px; }
+.hist .hd { flex: none; width: 36px; display: flex; flex-direction: column; align-items: center; font-variant-numeric: tabular-nums; }
+.hist .hd b { font-size: 18px; line-height: 1.1; }
+.hist .hd small { font-size: 12px; color: var(--muted); }
+/* Strength: all lifts */
+.spark { width: 64px; height: 28px; flex: none; }
+.spark polyline { fill: none; stroke: var(--muted); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
+.spark circle { fill: var(--text); }
+.lifts .row.on .name { color: var(--accent); }
+.lifts .row.on .spark polyline { stroke: var(--accent); }
+.lifts .row.on .spark circle { fill: var(--accent); }
+.lifts .dv { flex: none; width: 52px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.lifts .dv small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.lifts .dv.up { color: var(--ok); }
+.chart .ca { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: none; }
+.grp-h.in { margin: 16px 0 0; }
+.wd, .lifts .row, .hist { -webkit-tap-highlight-color: transparent; }
+@media (max-width: 350px) { .bm-wrap.day { width: 104px; } .lifts .spark { display: none; } }
+@media (prefers-reduced-motion: no-preference) { button.wd { transition: transform var(--d-press) var(--ease-out); } button.wd:active { transform: scale(.94); } }

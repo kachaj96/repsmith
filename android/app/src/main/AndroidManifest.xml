@@ -38,4 +38,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- rest timer: the end-of-rest alarm has to ring on the second, also with the phone locked -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 </manifest>
